@@ -353,11 +353,13 @@ class DecklistManager
 					if ($card->getType()->getCode() == "investigator"){
 						$qb->innerJoin('d.character', "s$i");
 						$qb->andWhere("s$i.code = :card$i");
+						$qb->andWhere("s$i.hidden = false");
 						$qb->setParameter("card$i", $card_code);
 						$packs[] = $card->getPack()->getId();
 					} else {
 						$qb->innerJoin('d.slots', "s$i");
 						$qb->andWhere("s$i.card = :card$i");
+						$qb->andWhere("s$i.card.hidden = false");
 						$qb->setParameter("card$i", $card);
 						$packs[] = $card->getPack()->getId();
 					}
@@ -368,7 +370,8 @@ class DecklistManager
 				$sub->select("c");
 				$sub->from("AppBundle:Card","c");
 				$sub->innerJoin('AppBundle:Decklistslot', 's', 'WITH', 's.card = c');
-				$sub->where('s.decklist = d');
+				$sub->where('c.hidden = false');
+				$sub->andWhere('s.decklist = d');
 				// if a second core set is included ignore check for card quantity
 				if (in_array("1-2", $packs)){
 					$sub->andWhere($sub->expr()->notIn('c.pack', $packs));
