@@ -78,7 +78,7 @@
 				<h4 style="font-size: 1.15em; flex: 1; margin: 0; padding: 0.5rem; padding-left: 1rem; padding-right: 1rem; display: flex; align-items: center;">
 					<a href="{{ path('decklist_detail',{decklist_id:data.decklist.id,decklist_name:data.decklist.nameCanonical}) }}">{{ data.decklist.name }}</a>
 				</h4>
-				{% if not compact %}
+				{% if not compact and data.decklist.getCharacter() %}
 					<div class="card-thumbnail-wide card-thumbnail-investigator" style="min-height: 55px; background-image:url(/bundles/cards/{{data.decklist.getCharacter().getCode()}}.png)"></div>
 				{% endif %}
 			</div>
@@ -86,10 +86,11 @@
 				{% set character = data.decklist.getCharacter() %}
 				<div style="display: flex; justify-content: stretch;">
 					<div style="flex: 0.5;">
+						{% if character %}
 						<a class="card card-tip fg-{{ character.getFaction().getCode() }}" data-code="{{ character.getCode() }}" data-toggle="modal" data-target="#cardModal" data-remote="false" href="">
 							{{data.decklist.getCharacter().getName()}}
-							{% set alternateFront = data.deck.getAlternateFront() %}
-							{% set alternateBack = data.deck.getAlternateBack() %}
+							{% set alternateFront = data.decklist.getAlternateFront() %}
+							{% set alternateBack = data.decklist.getAlternateBack() %}
 							{% if alternateFront and alternateBack %}
 								({{alternateFront.getPack().getName()}})
 							{% elseif alternateFront %}
@@ -98,6 +99,7 @@
 								(Back: {{alternateBack.getPack().getName()}})
 							{% endif %}
 						</a>
+						{% endif %}
 						<div style="font-size: 1.2rem;">
 							Tags: {{ data.decklist.tags | split(',') | join(', ')}}
 						</div>
