@@ -201,22 +201,22 @@ class UserController extends BaseController
 
     }
 
-    public function remindAction($username)
+    /** "Never got the registration email?" link on the login page. */
+    public function remindAction(Request $request, $username, \App\Repository\UserRepository $users, \App\Service\AccountMailer $mailer)
     {
-    	$user = $this->get('fos_user.user_manager')->findUserByUsername($username);
+    	$user = $users->findOneByUsername((string) $username);
     	if(!$user) {
     		throw new NotFoundHttpException("Cannot find user from username [$username]");
     	}
-    	if(!$user->getConfirmationToken()) {
+    	if($user->isEnabled() || !$user->getConfirmationToken()) {
     		return $this->render('User/remind-no-token.html.twig');
     	}
 
-    	$this->get('fos_user.mailer')->sendConfirmationEmailMessage($user);
+    	$mailer->sendConfirmationEmail($user);
 
-    	$this->get('session')->set('fos_user_send_confirmation_email/email', $user->getEmail());
+    	$request->getSession()->set('fos_user_send_confirmation_email/email', $user->getEmail());
 
-    	$url = $this->get('router')->generate('fos_user_registration_check_email');
-    	return $this->redirect($url);
+    	return $this->redirectToRoute('fos_user_registration_check_email');
     }
 
 }

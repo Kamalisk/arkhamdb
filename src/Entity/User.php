@@ -5,6 +5,8 @@ namespace App\Entity;
 use App\Repository\UserRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Gedmo\Mapping\Annotation as Gedmo;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Security\Core\User\LegacyPasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
@@ -13,6 +15,8 @@ use Symfony\Component\Security\Core\User\UserInterface;
  */
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\Table(name: 'user')]
+#[UniqueEntity(fields: ['usernameCanonical'], errorPath: 'username', message: 'fos_user.username.already_used', groups: ['Registration', 'Profile'])]
+#[UniqueEntity(fields: ['emailCanonical'], errorPath: 'email', message: 'fos_user.email.already_used', groups: ['Registration', 'Profile'])]
 class User implements UserInterface, LegacyPasswordAuthenticatedUserInterface
 {
     // ------------------------------------------------------------------
@@ -33,12 +37,17 @@ class User implements UserInterface, LegacyPasswordAuthenticatedUserInterface
     protected $id;
 
     #[ORM\Column(type: 'string', length: 180)]
+    #[Assert\NotBlank(message: 'fos_user.username.blank', groups: ['Registration', 'Profile'])]
+    #[Assert\Length(min: 2, max: 180, minMessage: 'fos_user.username.short', maxMessage: 'fos_user.username.long', groups: ['Registration', 'Profile'])]
     protected $username;
 
     #[ORM\Column(name: 'username_canonical', type: 'string', length: 180, unique: true)]
     protected $usernameCanonical;
 
     #[ORM\Column(type: 'string', length: 180)]
+    #[Assert\NotBlank(message: 'fos_user.email.blank', groups: ['Registration', 'Profile'])]
+    #[Assert\Length(min: 2, max: 180, minMessage: 'fos_user.email.short', maxMessage: 'fos_user.email.long', groups: ['Registration', 'Profile'])]
+    #[Assert\Email(message: 'fos_user.email.invalid', groups: ['Registration', 'Profile'])]
     protected $email;
 
     #[ORM\Column(name: 'email_canonical', type: 'string', length: 180, unique: true)]

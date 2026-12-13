@@ -24,3 +24,30 @@ oauth_server_auth_login:
 oauth_server_auth_login_check:
     path: /oauth/v2/auth_login_check
     controller: App\Controller\SecurityController::checkAction
+
+fos_user_registration_register:
+    path: /register/
+    methods: [GET, POST]
+    controller: App\Controller\RegistrationController::registerAction
+
+fos_user_registration_check_email:
+    path: /register/check-email
+    methods: [GET]
+    controller: App\Controller\RegistrationController::checkEmailAction
+
+# Signed link from the confirmation email (verify-email-bundle).
+fos_user_registration_confirm:
+    path: /register/confirm
+    methods: [GET]
+    controller: App\Controller\RegistrationController::confirmAction
+
+# Links in confirmation emails sent by the 3.4 site.
+fos_user_registration_confirm_legacy:
+    path: /register/confirm/{token}
+    methods: [GET]
+    controller: App\Controller\RegistrationController::legacyConfirmAction
+
+fos_user_registration_confirmed:
+    path: /register/confirmed
+    methods: [GET]
+    controller: App\Controller\RegistrationController::confirmedAction
