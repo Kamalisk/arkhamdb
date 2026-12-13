@@ -11,9 +11,27 @@ parameters:
     locale_names:
         en: English
         es: Español
+        de: Deutsch
+        it: Italiano
+        fr: Français
+        ko: 한국어
+        uk: Українська
+        pl: Polski
+        ru: Русский
+        zh: 中文
+        pt: Português (Brasil)
     supported_locales:
         - en
         - es
+        - de
+        - it
+        - fr
+        - ko
+        - uk
+        - pl
+        - ru
+        - zh
+        - pt
     default_locale: en
 
 sensio_framework_extra:
@@ -114,7 +132,16 @@ jms_i18n_routing:
     strategy: custom
     hosts:
         en: "%website_url%"
-        es: "es.%website_url%" 
+        es: "es.%website_url%"
+        de: "de.%website_url%"
+        it: "it.%website_url%"
+        fr: "fr.%website_url%"
+        ko: "ko.%website_url%"
+        uk: "uk.%website_url%"
+        pl: "pl.%website_url%"
+        ru: "ru.%website_url%"
+        zh: "zh.%website_url%"
+        pt: "pt.%website_url%"
     redirect_to_host: true
     
 # Swiftmailer Configuration

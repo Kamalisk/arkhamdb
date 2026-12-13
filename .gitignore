@@ -23,3 +23,6 @@ tags
 /web/*.json
 /var/cache
 /var/logs
+
+# editor backups
+*~
