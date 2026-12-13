@@ -762,11 +762,11 @@ class SocialController extends BaseController
 			'profile' => $this->generateUrl('user_profile_edit', [], UrlGeneratorInterface::ABSOLUTE_URL)
 			);
 			foreach($spool as $email => $view) {
-				$message = \Swift_Message::newInstance()
-				->setSubject("[arkhamdb] New comment")
-				->setFrom(array("noreply@arkhamdb.com" => "ArkhamDB"))
-				->setTo($email)
-				->setBody($this->renderView($view, $email_data), 'text/html');
+				$message = (new \Symfony\Component\Mime\Email())
+				->subject("[arkhamdb] New comment")
+				->from(new \Symfony\Component\Mime\Address("noreply@arkhamdb.com", "ArkhamDB"))
+				->to($email)
+				->html($this->renderView($view, $email_data));
 				$this->get('mailer')->send($message);
 			}
 

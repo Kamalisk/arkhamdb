@@ -39,6 +39,7 @@ abstract class BaseController extends AbstractController
             'decklist_manager' => DecklistManager::class,
             'deck_manager' => DeckManager::class,
             'uuid' => Uuid::class,
+            'mailer' => '?'.\Symfony\Component\Mailer\MailerInterface::class,
         ]);
     }
 
