@@ -1,17 +1,16 @@
 <?php
 
-namespace AppBundle\Controller;
-use Symfony\Bundle\FrameworkBundle\Controller\Controller;
+namespace App\Controller;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-class CollectionController extends Controller {
+class CollectionController extends BaseController {
     public function packsAction($reloaduser = false) {
         $categories = [];
         $replaced_categories = [];
         //$categories[] = ["label" => "Core", "packs" => []];
         //
-        $list_cycles = $this->getDoctrine()->getRepository('AppBundle:Cycle')->findBy([], ["position" => "ASC"]);
+        $list_cycles = $this->getDoctrine()->getRepository(\App\Entity\Cycle::class)->findBy([], ["position" => "ASC"]);
         $owned_packs = $this->getUser()->getOwnedPacks();
         $oPacks = [];
         if ($owned_packs) {
@@ -64,7 +63,7 @@ class CollectionController extends Controller {
                 $replaced_categories[] = $replaced_category;
             }
         }
-        return $this->render('AppBundle:Collection:collection.html.twig', [
+        return $this->render('Collection/collection.html.twig', [
             'pagetitle' =>  "My Collection",
             'categories' => $categories,
             'replaced_categories' => $replaced_categories,

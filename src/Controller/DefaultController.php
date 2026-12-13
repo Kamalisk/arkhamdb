@@ -1,20 +1,19 @@
 <?php
 
-namespace AppBundle\Controller;
+namespace App\Controller;
 
-use Symfony\Bundle\FrameworkBundle\Controller\Controller;
 use Symfony\Component\HttpFoundation\Response;
-use AppBundle\Model\DecklistManager;
-use AppBundle\Entity\Decklist;
+use App\Model\DecklistManager;
+use App\Entity\Decklist;
 
-class DefaultController extends Controller
+class DefaultController extends BaseController
 {
 
 	public function indexAction()
 	{
 		$response = new Response();
 		$response->setPublic();
-		$response->setMaxAge($this->container->getParameter('cache_expiration'));
+		$response->setMaxAge($this->getParameter('cache_expiration'));
 
 		/**
 		* @var $decklist_manager DecklistManager
@@ -23,7 +22,7 @@ class DefaultController extends Controller
 		$decklist_manager->setLimit(30);
 
 		$typeNames = [];
-		foreach($this->getDoctrine()->getRepository('AppBundle:Type')->findAll() as $type) {
+		foreach($this->getDoctrine()->getRepository(\App\Entity\Type::class)->findAll() as $type) {
 			$typeNames[$type->getCode()] = $type->getName();
 		}
 
@@ -32,8 +31,8 @@ class DefaultController extends Controller
 		$decklists_by_investigator = [];
 		$dupe_deck_list = [];
 
-		$type = $this->getDoctrine()->getRepository('AppBundle:Type')->findOneBy(['code' => 'investigator'], ['id' => 'DESC']);
-		$qb = $this->getDoctrine()->getRepository('AppBundle:Card')->createQueryBuilder('c');
+		$type = $this->getDoctrine()->getRepository(\App\Entity\Type::class)->findOneBy(['code' => 'investigator'], ['id' => 'DESC']);
+		$qb = $this->getDoctrine()->getRepository(\App\Entity\Card::class)->createQueryBuilder('c');
 		$cards = $qb->where('c.type = :type')
 			->andWhere('c.deckOptions IS NOT NULL AND c.deckOptions != \'\'')
 			->setParameter('type', $type)
@@ -79,7 +78,7 @@ class DefaultController extends Controller
 			$iterator->next();
 		}
 
-		$factions = $this->getDoctrine()->getRepository('AppBundle:Faction')->findBy(['isPrimary' => true], ['code' => 'ASC']);
+		$factions = $this->getDoctrine()->getRepository(\App\Entity\Faction::class)->findBy(['isPrimary' => true], ['code' => 'ASC']);
 
 		$paginator = $decklist_manager->findDecklistsByPopularity(false);
 
@@ -109,12 +108,12 @@ class DefaultController extends Controller
 			$iterator->next();
 		}
 
-		$game_name = $this->container->getParameter('game_name');
-		$publisher_name = $this->container->getParameter('publisher_name');
+		$game_name = $this->getParameter('game_name');
+		$publisher_name = $this->getParameter('publisher_name');
 
-		$packs = $this->getDoctrine()->getRepository('AppBundle:Pack')->findBy([], ['dateRelease' => 'DESC']);
+		$packs = $this->getDoctrine()->getRepository(\App\Entity\Pack::class)->findBy([], ['dateRelease' => 'DESC']);
 
-		return $this->render('AppBundle:Default:index.html.twig', [
+		return $this->render('Default/index.html.twig', [
 		'pagetitle' =>  "$game_name Deckbuilder",
 		'pagedescription' => "Build your deck for $game_name by $publisher_name. Browse the cards and the thousand of decklists submitted by the community. Publish your own decks and get feedback.",
 		'decklists_by_popular' => $decklists_by_popular,
@@ -129,9 +128,9 @@ class DefaultController extends Controller
 	{
 		$response = new Response();
 		$response->setPublic();
-		$response->setMaxAge($this->container->getParameter('cache_expiration'));
+		$response->setMaxAge($this->getParameter('cache_expiration'));
 
-		$page = $this->renderView('AppBundle:Default:rulesreference.html.twig',
+		$page = $this->renderView('Default/rulesreference.html.twig',
 		array("pagetitle" => "Rules", "pagedescription" => "Rules Reference"));
 		$response->setContent($page);
 		return $response;
@@ -141,11 +140,11 @@ class DefaultController extends Controller
 	{
 		$response = new Response();
 		$response->setPublic();
-		$response->setMaxAge($this->container->getParameter('cache_expiration'));
+		$response->setMaxAge($this->getParameter('cache_expiration'));
 
-		return $this->render('AppBundle:Default:about.html.twig', array(
+		return $this->render('Default/about.html.twig', array(
 		"pagetitle" => "About",
-		"game_name" => $this->container->getParameter('game_name'),
+		"game_name" => $this->getParameter('game_name'),
 		), $response);
 	}
 
@@ -153,12 +152,12 @@ class DefaultController extends Controller
 	{
 		$response = new Response();
 		$response->setPublic();
-		$response->setMaxAge($this->container->getParameter('cache_expiration'));
+		$response->setMaxAge($this->getParameter('cache_expiration'));
 
-		return $this->render('AppBundle:Default:apiIntro.html.twig', array(
+		return $this->render('Default/apiIntro.html.twig', array(
 		"pagetitle" => "API",
-		"game_name" => $this->container->getParameter('game_name'),
-		"publisher_name" => $this->container->getParameter('publisher_name'),
+		"game_name" => $this->getParameter('game_name'),
+		"publisher_name" => $this->getParameter('publisher_name'),
 		), $response);
 	}
 }

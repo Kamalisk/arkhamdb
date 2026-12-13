@@ -1,28 +1,27 @@
 <?php
 
-namespace AppBundle\Controller;
+namespace App\Controller;
 
-use Symfony\Bundle\FrameworkBundle\Controller\Controller;
 use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\HttpFoundation\Response;
-use AppBundle\Entity\Review;
-use AppBundle\Entity\Card;
+use App\Entity\Review;
+use App\Entity\Card;
 use Doctrine\ORM\EntityManager;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
-use AppBundle\Entity\Comment;
-use AppBundle\Entity\Reviewcomment;
+use App\Entity\Comment;
+use App\Entity\Reviewcomment;
 use \Doctrine\ORM\Tools\Pagination\Paginator;
 use Symfony\Component\HttpFoundation\JsonResponse;
 
-class ReviewController extends Controller
+class ReviewController extends BaseController
 {
 	public function postAction(Request $request)
 	{
 		/* @var $em \Doctrine\ORM\EntityManager */
 		$em = $this->getDoctrine()->getManager();
 
-		/* @var $user \AppBundle\Entity\User */
+		/* @var $user \App\Entity\User */
 		$user = $this->getUser();
 		if(!$user)
 		{
@@ -45,7 +44,7 @@ class ReviewController extends Controller
 
 		$card_id = filter_var($request->get('card_id'), FILTER_SANITIZE_NUMBER_INT);
 		/* @var $card Card */
-		$card = $em->getRepository('AppBundle:Card')->find($card_id);
+		$card = $em->getRepository(\App\Entity\Card::class)->find($card_id);
 		if(!$card)
 		{
 			throw new \Exception("This card does not exist.");
@@ -60,18 +59,18 @@ class ReviewController extends Controller
 		// checking the user didn't already write a review for that card
 		if ($is_faq){
 			if ($user->getFaq()){
-				$review = $em->getRepository('AppBundle:Review')->findOneBy(array('card' => $card, 'faq' => true));
+				$review = $em->getRepository(\App\Entity\Review::class)->findOneBy(array('card' => $card, 'faq' => true));
 			} else {
 				throw new \Exception("You cannot create faqs.");
 			}
 		} else if ($is_question){
-			$review = $em->getRepository('AppBundle:Review')->findOneBy(array('card' => $card, 'user' => $user, 'question' => true));
+			$review = $em->getRepository(\App\Entity\Review::class)->findOneBy(array('card' => $card, 'user' => $user, 'question' => true));
 			if($review)
 			{
 				throw new \Exception("You cannot write more than 1 question for a given card.");
 			}
 		} else {
-			$review = $em->getRepository('AppBundle:Review')->findOneBy(array('card' => $card, 'user' => $user, 'faq' => false, 'question' => false));
+			$review = $em->getRepository(\App\Entity\Review::class)->findOneBy(array('card' => $card, 'user' => $user, 'faq' => false, 'question' => false));
 			if($review)
 			{
 				throw new \Exception("You cannot write more than 1 review for a given card.");
@@ -121,7 +120,7 @@ class ReviewController extends Controller
 		/* @var $em \Doctrine\ORM\EntityManager */
 		$em = $this->getDoctrine()->getManager();
 
-		/* @var $user \AppBundle\Entity\User */
+		/* @var $user \App\Entity\User */
 		$user = $this->getUser();
 		if(!$user) {
 			throw new UnauthorizedHttpException("You are not logged in.");
@@ -129,7 +128,7 @@ class ReviewController extends Controller
 
 		$review_id = filter_var($request->get('review_id'), FILTER_SANITIZE_NUMBER_INT);
 		/* @var $review Review */
-		$review = $em->getRepository('AppBundle:Review')->find($review_id);
+		$review = $em->getRepository(\App\Entity\Review::class)->find($review_id);
 		if(!$review) {
 			throw new BadRequestHttpException("Unable to find review.");
 		}
@@ -177,7 +176,7 @@ class ReviewController extends Controller
 
 		$review_id = filter_var($request->request->get('id'), FILTER_SANITIZE_NUMBER_INT);
 		/* @var $review Review */
-		$review = $em->getRepository('AppBundle:Review')->find($review_id);
+		$review = $em->getRepository(\App\Entity\Review::class)->find($review_id);
 		if(!$review) {
 			throw new \Exception("Unable to find review.");
 		}
@@ -186,7 +185,7 @@ class ReviewController extends Controller
 		if($review->getUser()->getId() != $user->getId())
 		{
 			// checking if the user didn't already vote on that review
-			$query = $em->getRepository('AppBundle:Review')
+			$query = $em->getRepository(\App\Entity\Review::class)
 			->createQueryBuilder('r')
 			->innerJoin('r.votes', 'u')
 			->where('r.id = :review_id')
@@ -223,7 +222,7 @@ class ReviewController extends Controller
 
 		$review_id = filter_var($request->get('id'), FILTER_SANITIZE_NUMBER_INT);
 		/* @var $review Review */
-		$review = $em->getRepository('AppBundle:Review')->find($review_id);
+		$review = $em->getRepository(\App\Entity\Review::class)->find($review_id);
 		if(!$review) {
 			throw new \Exception("Unable to find review.");
 		}
@@ -240,15 +239,15 @@ class ReviewController extends Controller
 		]);
 	}
 
-	public function listFaqsAction($page = 1, Request $request, $faqs=false){
-		return $this->listAction($page, $request, true, false);
+	public function listFaqsAction(Request $request, $page = 1, $faqs=false){
+		return $this->listAction($request, $page, true, false);
 	}
 
-	public function listAction($page = 1, Request $request, $faqs=false, $questions=false)
+	public function listAction(Request $request, $page = 1, $faqs=false, $questions=false)
 	{
 		$response = new Response();
 		$response->setPublic();
-		$response->setMaxAge($this->container->getParameter('cache_expiration'));
+		$response->setMaxAge($this->getParameter('cache_expiration'));
 
 		$limit = 5;
 		if ($page < 1)
@@ -260,11 +259,11 @@ class ReviewController extends Controller
 		/* @var $em \Doctrine\ORM\EntityManager */
 		$em = $this->getDoctrine()->getManager();
 		if ($faqs){
-			$dql = "SELECT r FROM AppBundle:Review r JOIN r.card c JOIN c.pack p WHERE p.dateRelease IS NOT NULL AND r.faq = true ORDER BY r.dateCreation DESC";
+			$dql = "SELECT r FROM App\Entity\Review r JOIN r.card c JOIN c.pack p WHERE p.dateRelease IS NOT NULL AND r.faq = true ORDER BY r.dateCreation DESC";
 		} else if ($questions){
-			$dql = "SELECT r FROM AppBundle:Review r JOIN r.card c JOIN c.pack p WHERE p.dateRelease IS NOT NULL AND r.question = true ORDER BY r.dateCreation DESC";
+			$dql = "SELECT r FROM App\Entity\Review r JOIN r.card c JOIN c.pack p WHERE p.dateRelease IS NOT NULL AND r.question = true ORDER BY r.dateCreation DESC";
 		} else {
-			$dql = "SELECT r FROM AppBundle:Review r JOIN r.card c JOIN c.pack p WHERE p.dateRelease IS NOT NULL AND r.faq = false AND r.question = false ORDER BY r.dateCreation DESC";
+			$dql = "SELECT r FROM App\Entity\Review r JOIN r.card c JOIN c.pack p WHERE p.dateRelease IS NOT NULL AND r.faq = false AND r.question = false ORDER BY r.dateCreation DESC";
 		}
 		$query = $em->createQuery($dql)->setFirstResult($start)->setMaxResults($limit);
 
@@ -298,9 +297,9 @@ class ReviewController extends Controller
 			"current" => $page == $currpage
 			);
 		}
-		$template = 'AppBundle:Reviews:reviews.html.twig';
+		$template = 'Reviews/reviews.html.twig';
 		if ($faqs){
-			$template = 'AppBundle:Reviews:faqs.html.twig';
+			$template = 'Reviews/faqs.html.twig';
 		}
 		return $this->render($template,
 		array(
@@ -320,11 +319,11 @@ class ReviewController extends Controller
 
 	}
 
-	public function byauthorAction($user_id, $page = 1, Request $request)
+	public function byauthorAction(Request $request, $user_id, $page = 1)
 	{
 		$response = new Response();
 		$response->setPublic();
-		$response->setMaxAge($this->container->getParameter('cache_expiration'));
+		$response->setMaxAge($this->getParameter('cache_expiration'));
 
 		$limit = 5;
 		if ($page < 1)
@@ -334,11 +333,11 @@ class ReviewController extends Controller
 		/* @var $em \Doctrine\ORM\EntityManager */
 		$em = $this->getDoctrine()->getManager();
 
-		$user = $em->getRepository('AppBundle:User')->find($user_id);
+		$user = $em->getRepository(\App\Entity\User::class)->find($user_id);
 
 		$pagetitle = "Card Reviews by ".$user->getUsername();
 
-		$dql = "SELECT r FROM AppBundle:Review r WHERE r.user = :user ORDER BY r.dateCreation DESC";
+		$dql = "SELECT r FROM App\Entity\Review r WHERE r.user = :user ORDER BY r.dateCreation DESC";
 		$query = $em->createQuery($dql)->setFirstResult($start)->setMaxResults($limit)->setParameter('user', $user);
 
 		$paginator = new Paginator($query, false);
@@ -373,7 +372,7 @@ class ReviewController extends Controller
 			);
 		}
 
-		return $this->render('AppBundle:Reviews:reviews.html.twig',
+		return $this->render('Reviews/reviews.html.twig',
 		array(
 		'pagetitle' => $pagetitle,
 		'pagedescription' => "Read the latest user-submitted reviews on the cards.",
@@ -399,7 +398,7 @@ class ReviewController extends Controller
 		/* @var $em \Doctrine\ORM\EntityManager */
 		$em = $this->getDoctrine()->getManager();
 
-		/* @var $user \AppBundle\Entity\User */
+		/* @var $user \App\Entity\User */
 		$user = $this->getUser();
 		if(!$user) {
 			throw $this->createAccessDeniedException("You are not logged in.");
@@ -407,7 +406,7 @@ class ReviewController extends Controller
 
 		$review_id = filter_var($request->get('comment_review_id'), FILTER_SANITIZE_NUMBER_INT);
 		/* @var $review Review */
-		$review = $em->getRepository('AppBundle:Review')->find($review_id);
+		$review = $em->getRepository(\App\Entity\Review::class)->find($review_id);
 		if(!$review) {
 			throw new \Exception("Unable to find review.");
 		}

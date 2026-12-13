@@ -1,25 +1,23 @@
 <?php
-namespace AppBundle\Controller;
+namespace App\Controller;
 
 use \DateTime;
-use Symfony\Bundle\FrameworkBundle\Controller\Controller;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use AppBundle\Entity\Deck;
-use AppBundle\Entity\Decklist;
-use AppBundle\Entity\Decklistslot;
-use AppBundle\Entity\Comment;
-use AppBundle\Entity\User;
+use App\Entity\Deck;
+use App\Entity\Decklist;
+use App\Entity\Decklistslot;
+use App\Entity\Comment;
+use App\Entity\User;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
-use AppBundle\Model\DecklistManager;
-use AppBundle\Services\Pagination;
+use App\Model\DecklistManager;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use AppBundle\Entity\Pack;
+use App\Entity\Pack;
 
-class SocialController extends Controller
+class SocialController extends BaseController
 {
 	/**
 	* Checks to see if a deck can be published in its current saved state
@@ -30,13 +28,13 @@ class SocialController extends Controller
 		/* @var $em \Doctrine\ORM\EntityManager */
 		$em = $this->getDoctrine()->getManager();
 
-		/* @var $user \AppBundle\Entity\User */
+		/* @var $user \App\Entity\User */
 		$user = $this->getUser();
 		if (! $user) {
 			throw $this->createAccessDeniedException("You must be logged in for this operation.");
 		}
 
-		$deck = $em->getRepository('AppBundle:Deck')->find($deck_id);
+		$deck = $em->getRepository(\App\Entity\Deck::class)->find($deck_id);
 		if (! $deck || $deck->getUser()->getId() != $user->getId()) {
 			throw $this->createAccessDeniedException("You don't have access to this decklist.");
 		}
@@ -47,7 +45,7 @@ class SocialController extends Controller
 			return $this->redirect($this->generateUrl('deck_view', [ 'deck_id' => $deck->getId() ]));
 		}
 
-		$query = $em->createQuery("SELECT COUNT(d) FROM AppBundle:Decklist d WHERE d.dateCreation>:date AND d.user=:user AND d.nextDeck IS NULL");
+		$query = $em->createQuery("SELECT COUNT(d) FROM App\Entity\Decklist d WHERE d.dateCreation>:date AND d.user=:user AND d.nextDeck IS NULL");
 		$query->setParameter('date', $yesterday);
 		$query->setParameter('user', $user);
 		$decklistsSinceYesterday = $query->getSingleScalarResult();
@@ -71,9 +69,9 @@ class SocialController extends Controller
 
 		$new_content = json_encode($deck->getSlots()->getContent());
 		$new_signature = md5($new_content);
-		$old_decklists = $this->getDoctrine()->getRepository('AppBundle:Decklist')->findBy([ 'signature' => $new_signature ]);
+		$old_decklists = $this->getDoctrine()->getRepository(\App\Entity\Decklist::class)->findBy([ 'signature' => $new_signature ]);
 
-		/* @var $decklist \AppBundle\Entity\Decklist */
+		/* @var $decklist \App\Entity\Decklist */
 		foreach ($old_decklists as $decklist) {
 			if (json_encode($decklist->getSlots()->getContent()) == $new_content) {
 				$url = $this->generateUrl('decklist_detail', array(
@@ -87,9 +85,9 @@ class SocialController extends Controller
 		// decklist for the form ; won't be persisted
 		$decklist = $this->get('decklist_factory')->createDecklistFromDeck($deck, $deck->getName(), $deck->getDescriptionMd());
 
-		//$tournaments = $this->getDoctrine()->getManager()->getRepository('AppBundle:Tournament')->findAll();
+		//$tournaments = $this->getDoctrine()->getManager()->getRepository(\App\Entity\Tournament::class)->findAll();
 
-		return $this->render('AppBundle:Decklist:decklist_edit.html.twig', [
+		return $this->render('Decklist/decklist_edit.html.twig', [
 		'url' => $this->generateUrl('decklist_create'),
 		'deck' => $deck,
 		'decklist' => $decklist
@@ -103,24 +101,24 @@ class SocialController extends Controller
 	{
 		/* @var $em \Doctrine\ORM\EntityManager */
 		$em = $this->getDoctrine()->getManager();
-		/* @var $user \AppBundle\Entity\User */
+		/* @var $user \App\Entity\User */
 		$user = $this->getUser();
 
 		$yesterday = (new \DateTime())->modify('-24 hours');
 		if($user->getDateCreation() > $yesterday) {
-			return $this->render('AppBundle:Default:error.html.twig', [
+			return $this->render('Default/error.html.twig', [
 			'pagetitle' => "Spam prevention",
 			'error' => "To prevent spam, newly created accounts must wait 24 hours before being allowed to publish a decklist.",
 			]);
 		}
 
-		$query = $em->createQuery("SELECT COUNT(d) FROM AppBundle:Decklist d WHERE d.dateCreation>:date AND d.user=:user");
+		$query = $em->createQuery("SELECT COUNT(d) FROM App\Entity\Decklist d WHERE d.dateCreation>:date AND d.user=:user");
 		$query->setParameter('date', $yesterday);
 		$query->setParameter('user', $user);
 		$decklistsSinceYesterday = $query->getSingleScalarResult();
 
 		if($decklistsSinceYesterday > $user->getReputation() + 3) {
-			return $this->render('AppBundle:Default:error.html.twig', [
+			return $this->render('Default/error.html.twig', [
 			'pagetitle' => "Spam prevention",
 			'error' => "To prevent spam, accounts cannot publish more decklists than their reputation per 24 hours.",
 			]);
@@ -128,8 +126,8 @@ class SocialController extends Controller
 
 		$deck_id = intval(filter_var($request->request->get('deck_id'), FILTER_SANITIZE_NUMBER_INT));
 
-		/* @var $deck \AppBundle\Entity\Deck */
-		$deck = $this->getDoctrine()->getRepository('AppBundle:Deck')->find($deck_id);
+		/* @var $deck \App\Entity\Deck */
+		$deck = $this->getDoctrine()->getRepository(\App\Entity\Deck::class)->find($deck_id);
 		if ($user->getId() !== $deck->getUser()->getId()) {
 			throw $this->createAccessDeniedException("Access denied to this object.");
 		}
@@ -141,23 +139,23 @@ class SocialController extends Controller
 			return $this->redirect($this->generateUrl('deck_view', [ 'deck_id' => $deck->getId() ]));
 		}
 
-		$name = filter_var($request->request->get('name'), FILTER_SANITIZE_STRING, FILTER_FLAG_NO_ENCODE_QUOTES);
+		$name = \App\Util\LegacyFilter::sanitizeString($request->request->get('name'), false);
 		$descriptionMd = trim($request->request->get('descriptionMd'));
 		if (!$descriptionMd || strlen($descriptionMd) < 20){
-			return $this->render('AppBundle:Default:error.html.twig', [
+			return $this->render('Default/error.html.twig', [
 			'pagetitle' => "Description too short. ",
 			'error' => "Please provide at least a quick write up of your deck or ask what you need help with. If you just want to share decks, you can do show by enabling sharing in your options and then share the regular deck link.",
 			]);
 		}
 		// $tournament_id = filter_var($request->request->get('tournament'), FILTER_SANITIZE_NUMBER_INT);
-		// $tournament = $em->getRepository('AppBundle:Tournament')->find($tournament_id);
+		// $tournament = $em->getRepository(\App\Entity\Tournament::class)->find($tournament_id);
 
 		$validated_tags = [];
-		if ($request->request->get('tags')){
-			$tags = $request->request->get('tags');
+		if (($request->request->all()['tags'] ?? null)){
+			$tags = ($request->request->all()['tags'] ?? null);
 			if(is_array($tags)){
 				foreach($tags as $tag){
-					if (filter_var($tag, FILTER_SANITIZE_STRING, FILTER_FLAG_NO_ENCODE_QUOTES)){
+					if (\App\Util\LegacyFilter::sanitizeString($tag, false)){
 						if ($tag == "multiplayer" || $tag == "solo" || $tag == "beginner" || $tag == "theme"){
 							$validated_tags[] = $tag;
 						}
@@ -180,7 +178,7 @@ class SocialController extends Controller
 				$precedent_id = null;
 			}
 		}
-		$precedent = $precedent_id ? $em->getRepository('AppBundle:Decklist')->find($precedent_id) : null;
+		$precedent = $precedent_id ? $em->getRepository(\App\Entity\Decklist::class)->find($precedent_id) : null;
 
 		try
 		{
@@ -188,7 +186,7 @@ class SocialController extends Controller
 		}
 		catch(\Exception $e)
 		{
-			return $this->render('AppBundle:Default:error.html.twig', [
+			return $this->render('Default/error.html.twig', [
 			'pagetitle' => "Error",
 			'error' => $e
 			]);
@@ -218,13 +216,13 @@ class SocialController extends Controller
 		/* @var $em \Doctrine\ORM\EntityManager */
 		$em = $this->getDoctrine()->getManager();
 
-		/* @var $user \AppBundle\Entity\User */
+		/* @var $user \App\Entity\User */
 		$user = $this->getUser();
 		if (! $user) {
 			throw $this->createAccessDeniedException("Anonymous access denied");
 		}
 
-		$decklist = $em->getRepository('AppBundle:Decklist')->find($decklist_id);
+		$decklist = $em->getRepository(\App\Entity\Decklist::class)->find($decklist_id);
 		if (! $decklist ) {
 			throw $this->createNotFoundException("Decklist not found");
 		}
@@ -233,9 +231,9 @@ class SocialController extends Controller
 			throw $this->createAccessDeniedException("Access denied");
 		}
 
-		$tournaments = $this->getDoctrine()->getManager()->getRepository('AppBundle:Tournament')->findAll();
+		$tournaments = $this->getDoctrine()->getManager()->getRepository(\App\Entity\Tournament::class)->findAll();
 
-		return $this->render('AppBundle:Decklist:decklist_edit.html.twig', [
+		return $this->render('Decklist/decklist_edit.html.twig', [
 		'url' => $this->generateUrl('decklist_save', [ 'decklist_id' => $decklist->getId() ]),
 		'deck' => null,
 		'decklist' => $decklist,
@@ -256,7 +254,7 @@ class SocialController extends Controller
 			throw $this->createAccessDeniedException("Anonymous access denied");
 		}
 
-		$decklist = $em->getRepository('AppBundle:Decklist')->find($decklist_id);
+		$decklist = $em->getRepository(\App\Entity\Decklist::class)->find($decklist_id);
 		if (! $decklist ) {
 			throw $this->createNotFoundException("Decklist not found");
 		}
@@ -265,14 +263,14 @@ class SocialController extends Controller
 			throw $this->createAccessDeniedException("Access denied");
 		}
 
-		$name = trim(filter_var($request->request->get('name'), FILTER_SANITIZE_STRING, FILTER_FLAG_NO_ENCODE_QUOTES));
+		$name = trim(\App\Util\LegacyFilter::sanitizeString($request->request->get('name'), false));
 		$name = substr($name, 0, 60);
 		if(empty($name)) $name = "Untitled";
 		$descriptionMd = trim($request->request->get('descriptionMd'));
 		$descriptionHtml = $this->get('texts')->markdown($descriptionMd);
 
 		$tournament_id = intval(filter_var($request->request->get('tournament'), FILTER_SANITIZE_NUMBER_INT));
-		$tournament = $em->getRepository('AppBundle:Tournament')->find($tournament_id);
+		$tournament = $em->getRepository(\App\Entity\Tournament::class)->find($tournament_id);
 
 		$precedent_id = trim($request->request->get('precedent'));
 		if(!preg_match('/^\d+$/', $precedent_id))
@@ -287,7 +285,7 @@ class SocialController extends Controller
 				$precedent_id = null;
 			}
 		}
-		$precedent = ($precedent_id && $precedent_id != $decklist_id) ? $em->getRepository('AppBundle:Decklist')->find($precedent_id) : null;
+		$precedent = ($precedent_id && $precedent_id != $decklist_id) ? $em->getRepository(\App\Entity\Decklist::class)->find($precedent_id) : null;
 
 		$decklist->setName($name);
 		$decklist->setNameCanonical($this->get('texts')->slugify($name) . '-' . $decklist->getVersion());
@@ -317,7 +315,7 @@ class SocialController extends Controller
 		if (! $user)
 		throw new UnauthorizedHttpException("You must be logged in for this operation.");
 
-		$decklist = $em->getRepository('AppBundle:Decklist')->find($decklist_id);
+		$decklist = $em->getRepository(\App\Entity\Decklist::class)->find($decklist_id);
 		if (! $decklist || $decklist->getUser()->getId() != $user->getId())
 		throw new UnauthorizedHttpException("You don't have access to this decklist.");
 
@@ -354,21 +352,21 @@ class SocialController extends Controller
 	{
 		$dbh = $this->getDoctrine()->getConnection();
 
-		$cards_code = $request->query->get('cards');
-		$faction_code = filter_var($request->query->get('faction'), FILTER_SANITIZE_STRING);
-		$author_name = filter_var($request->query->get('author'), FILTER_SANITIZE_STRING);
-		$decklist_name = filter_var($request->query->get('name'), FILTER_SANITIZE_STRING);
+		$cards_code = ($request->query->all()['cards'] ?? null);
+		$faction_code = \App\Util\LegacyFilter::sanitizeString($request->query->get('faction'));
+		$author_name = \App\Util\LegacyFilter::sanitizeString($request->query->get('author'));
+		$decklist_name = \App\Util\LegacyFilter::sanitizeString($request->query->get('name'));
 		$sort = $request->query->get('sort');
-		$packs = $request->query->get('packs');
+		$packs = ($request->query->all()['packs'] ?? null);
 
 		if(!is_array($packs)) {
-			$packs = $dbh->executeQuery("select id from pack")->fetchAll(\PDO::FETCH_COLUMN);
+			$packs = $dbh->executeQuery("select id from pack")->fetchFirstColumn();
 		}
 
 		$categories = [];
 		$on = 0; $off = 0;
 		$categories = array();
-		$list_cycles = $this->getDoctrine()->getRepository('AppBundle:Cycle')->findBy([], array("position" => "ASC"));
+		$list_cycles = $this->getDoctrine()->getRepository(\App\Entity\Cycle::class)->findBy([], array("position" => "ASC"));
 		foreach($list_cycles as $cycle) {
 			$size = count($cycle->getPacks());
 			if($cycle->getPosition() == 0 || $size == 0) continue;
@@ -407,7 +405,7 @@ class SocialController extends Controller
 		f.code
 		from faction f
 		order by f.name asc")
-		->fetchAll();
+		->fetchAllAssociative();
 		$params['faction_selected'] = $faction_code;
 
 		$params['cards'] = '';
@@ -424,31 +422,31 @@ class SocialController extends Controller
 			join faction f on f.id=c.faction_id
 			join pack p on p.id = c.pack_id
 			where c.code in (?)
-			order by c.code desc", array($cards_code), array(\Doctrine\DBAL\Connection::PARAM_INT_ARRAY))
-			->fetchAll();
+			order by c.code desc", array($cards_code), array(\Doctrine\DBAL\ArrayParameterType::INTEGER))
+			->fetchAllAssociative();
 
 			$params['cards'] = '';
 			foreach($cards as $card) {
-				$params['cards'] .= $this->renderView('AppBundle:Search:card.html.twig', $card);
+				$params['cards'] .= $this->renderView('Search/card.html.twig', $card);
 			}
 		}
 
 		$params['expanded'] = false;
-		if ($params['cards'] || $params['author'] || $params['name'] || $request->query->get('packs')) {
+		if ($params['cards'] || $params['author'] || $params['name'] || ($request->query->all()['packs'] ?? null)) {
 			$params['expanded'] = true;
 		}
 
-		return $this->renderView('AppBundle:Search:form.html.twig', $params);
+		return $this->renderView('Search/form.html.twig', $params);
 	}
 
 	/*
 	* displays the lists of decklists
 	*/
-	public function listAction ($type, $faction = null, $page = 1, Request $request)
+	public function listAction (Request $request, $type, $faction = null, $page = 1)
 	{
 		$response = new Response();
 		$response->setPublic();
-		$response->setMaxAge($this->container->getParameter('cache_expiration'));
+		$response->setMaxAge($this->getParameter('cache_expiration'));
 
 		/**
 		* @var $decklist_manager DecklistManager
@@ -459,14 +457,14 @@ class SocialController extends Controller
 
 		$request_attributes = $request->attributes->all();
 
-		$investigator_code = filter_var($request->query->get('investigator'), FILTER_SANITIZE_STRING);
-		$tag = filter_var($request->query->get('tag'), FILTER_SANITIZE_STRING);
-		$sort = filter_var($request->query->get('sort'), FILTER_SANITIZE_STRING);
-		$category = filter_var($request->query->get('category'), FILTER_SANITIZE_STRING);
-		$collection = filter_var($request->query->get('collection'), FILTER_SANITIZE_STRING);
+		$investigator_code = \App\Util\LegacyFilter::sanitizeString($request->query->get('investigator'));
+		$tag = \App\Util\LegacyFilter::sanitizeString($request->query->get('tag'));
+		$sort = \App\Util\LegacyFilter::sanitizeString($request->query->get('sort'));
+		$category = \App\Util\LegacyFilter::sanitizeString($request->query->get('category'));
+		$collection = \App\Util\LegacyFilter::sanitizeString($request->query->get('collection'));
 
-		$investigator_type = $this->getDoctrine()->getRepository('AppBundle:Type')->findOneBy(['code' => 'investigator'], ['id' => 'DESC']);
-		$all_investigators = $this->getDoctrine()->getRepository('AppBundle:Card')->findBy(['type' => $investigator_type, "duplicate_of" => null, "alternate_of" => null, "hidden" => false, "permanent" => false], ['name' => 'ASC']);
+		$investigator_type = $this->getDoctrine()->getRepository(\App\Entity\Type::class)->findOneBy(['code' => 'investigator'], ['id' => 'DESC']);
+		$all_investigators = $this->getDoctrine()->getRepository(\App\Entity\Card::class)->findBy(['type' => $investigator_type, "duplicate_of" => null, "alternate_of" => null, "hidden" => false, "permanent" => false], ['name' => 'ASC']);
 
 		$unique_investigators = [];
 		$investigators = [];
@@ -483,7 +481,7 @@ class SocialController extends Controller
 			$unique_investigators[$unique_key] = true;
 			$investigators[] = $investigator;
 		}
-		$searchForm = $this->renderView('AppBundle:Search:form-quick.html.twig',
+		$searchForm = $this->renderView('Search/form-quick.html.twig',
 			array(
 				'investigators' => $investigators,
 				'investigator_code' => $investigator_code,
@@ -569,7 +567,7 @@ class SocialController extends Controller
 			break;
 		}
 
-		return $this->render('AppBundle:Decklist:decklists.html.twig',
+		return $this->render('Decklist/decklists.html.twig',
 		array(
 			'pagetitle' => $pagetitle,
 			'pagedescription' => "Browse the collection of thousands of premade decks.",
@@ -593,14 +591,14 @@ class SocialController extends Controller
 	{
 		$response = new Response();
 		$response->setPublic();
-		$response->setMaxAge($this->container->getParameter('cache_expiration'));
+		$response->setMaxAge($this->getParameter('cache_expiration'));
 
-		$decklist = $this->getDoctrine()->getManager()->getRepository('AppBundle:Decklist')->find($decklist_id);
+		$decklist = $this->getDoctrine()->getManager()->getRepository(\App\Entity\Decklist::class)->find($decklist_id);
 		if(!$decklist) {
 			throw $this->createNotFoundException("Decklist not found.");
 		}
 
-		$duplicate = $this->getDoctrine()->getManager()->getRepository('AppBundle:Decklist')->findOneBy(['signature' => $decklist->getSignature()], ['dateCreation' => 'ASC']);
+		$duplicate = $this->getDoctrine()->getManager()->getRepository(\App\Entity\Decklist::class)->findOneBy(['signature' => $decklist->getSignature()], ['dateCreation' => 'ASC']);
 		if($duplicate->getDateCreation() >= $decklist->getDateCreation() || $duplicate->getId() === $decklist->getId()) {
 			$duplicate = null;
 		}
@@ -614,9 +612,9 @@ class SocialController extends Controller
 			$octgnable = true;
 		}
 
-		//$versions = $this->getDoctrine()->getManager()->getRepository('AppBundle:Decklist')->findBy([ 'parent' => $decklist->getParent() ], [ 'version' => 'DESC' ]);
+		//$versions = $this->getDoctrine()->getManager()->getRepository(\App\Entity\Decklist::class)->findBy([ 'parent' => $decklist->getParent() ], [ 'version' => 'DESC' ]);
 		$versions = [];
-		return $this->render('AppBundle:Decklist:decklist.html.twig',
+		return $this->render('Decklist/decklist.html.twig',
 		array(
 		'pagetitle' => $decklist->getName(),
 		'decklist' => $decklist,
@@ -643,8 +641,8 @@ class SocialController extends Controller
 
 		$decklist_id = filter_var($request->get('id'), FILTER_SANITIZE_NUMBER_INT);
 
-		/* @var $decklist \AppBundle\Entity\Decklist */
-		$decklist = $em->getRepository('AppBundle:Decklist')->find($decklist_id);
+		/* @var $decklist \App\Entity\Decklist */
+		$decklist = $em->getRepository(\App\Entity\Decklist::class)->find($decklist_id);
 		if (! $decklist)
 		throw new NotFoundHttpException('Wrong id');
 
@@ -660,7 +658,7 @@ class SocialController extends Controller
 		$user->getId(),
 		$decklist_id
 		))
-		->fetch(\PDO::FETCH_NUM)[0];
+		->fetchOne();
 
 		if ($is_favorite) {
 			$decklist->setNbfavorites($decklist->getNbFavorites() - 1);
@@ -693,7 +691,7 @@ class SocialController extends Controller
 
 		$decklist_id = filter_var($request->get('id'), FILTER_SANITIZE_NUMBER_INT);
 		$decklist = $this->getDoctrine()
-		->getRepository('AppBundle:Decklist')
+		->getRepository(\App\Entity\Decklist::class)
 		->find($decklist_id);
 
 		$comment_text = trim($request->get('comment'));
@@ -733,7 +731,7 @@ class SocialController extends Controller
 			$spool = [];
 			if($decklist->getUser()->getIsNotifAuthor()) {
 				if(!isset($spool[$decklist->getUser()->getEmail()])) {
-					$spool[$decklist->getUser()->getEmail()] = 'AppBundle:Emails:newcomment_author.html.twig';
+					$spool[$decklist->getUser()->getEmail()] = 'Emails/newcomment_author.html.twig';
 				}
 			}
 			foreach($decklist->getComments() as $comment) {
@@ -741,16 +739,16 @@ class SocialController extends Controller
 				$commenter = $comment->getUser();
 				if($commenter && $commenter->getIsNotifCommenter()) {
 					if(!isset($spool[$commenter->getEmail()])) {
-						$spool[$commenter->getEmail()] = 'AppBundle:Emails:newcomment_commenter.html.twig';
+						$spool[$commenter->getEmail()] = 'Emails/newcomment_commenter.html.twig';
 					}
 				}
 			}
 			foreach($mentionned_usernames as $mentionned_username) {
 				/* @var $mentionned_user User */
-				$mentionned_user = $this->getDoctrine()->getRepository('AppBundle:User')->findOneBy(array('username' => $mentionned_username));
+				$mentionned_user = $this->getDoctrine()->getRepository(\App\Entity\User::class)->findOneBy(array('username' => $mentionned_username));
 				if($mentionned_user && $mentionned_user->getIsNotifMention()) {
 					if(!isset($spool[$mentionned_user->getEmail()])) {
-						$spool[$mentionned_user->getEmail()] = 'AppBundle:Emails:newcomment_mentionned.html.twig';
+						$spool[$mentionned_user->getEmail()] = 'Emails/newcomment_mentionned.html.twig';
 					}
 				}
 			}
@@ -795,7 +793,7 @@ class SocialController extends Controller
 		/* @var $em \Doctrine\ORM\EntityManager */
 		$em = $this->getDoctrine()->getManager();
 
-		$comment = $em->getRepository('AppBundle:Comment')->find($comment_id);
+		$comment = $em->getRepository(\App\Entity\Comment::class)->find($comment_id);
 		if(!$comment) {
 			throw new BadRequestHttpException('Unable to find comment');
 		}
@@ -825,11 +823,11 @@ class SocialController extends Controller
 
 		$decklist_id = filter_var($request->get('id'), FILTER_SANITIZE_NUMBER_INT);
 
-		$decklist = $em->getRepository('AppBundle:Decklist')->find($decklist_id);
+		$decklist = $em->getRepository(\App\Entity\Decklist::class)->find($decklist_id);
 
 		if($decklist->getUser()->getId() != $user->getId())
 		{
-			$query = $em->getRepository('AppBundle:Decklist')
+			$query = $em->getRepository(\App\Entity\Decklist::class)
 			->createQueryBuilder('d')
 			->innerJoin('d.votes', 'u')
 			->where('d.id = :decklist_id')
@@ -891,7 +889,7 @@ class SocialController extends Controller
 		$decklist_id,
 		$decklist_id,
 		$decklist_id
-		))->fetchAll();
+		))->fetchAllAssociative();
 
 		$arr = [];
 		foreach ($list as $item) {
@@ -908,7 +906,7 @@ class SocialController extends Controller
 			where d.id=?
 			", array(
 			$item["id"]
-			))->fetchAll();
+			))->fetchAllAssociative();
 
 			$decklist = $rows[0];
 			$arr[] = $decklist;
@@ -924,17 +922,17 @@ class SocialController extends Controller
 	{
 		$response = new Response();
 		$response->setPublic();
-		$response->setMaxAge($this->container->getParameter('cache_expiration'));
+		$response->setMaxAge($this->getParameter('cache_expiration'));
 
 		/* @var $em \Doctrine\ORM\EntityManager */
 		$em = $this->getDoctrine()->getManager();
 
-		/* @var $decklist \AppBundle\Entity\Decklist */
-		$decklist = $em->getRepository('AppBundle:Decklist')->find($decklist_id);
+		/* @var $decklist \App\Entity\Decklist */
+		$decklist = $em->getRepository(\App\Entity\Decklist::class)->find($decklist_id);
 		if (! $decklist)
 		throw new NotFoundHttpException("Unable to find decklist.");
 
-		$content = $this->renderView('AppBundle:Export:plain.txt.twig', [
+		$content = $this->renderView('Export/plain.txt.twig', [
 		"deck" => $decklist->getTextExport()
 		]);
 		$content = str_replace("\n", "\r\n", $content);
@@ -958,17 +956,17 @@ class SocialController extends Controller
 	{
 		$response = new Response();
 		$response->setPublic();
-		$response->setMaxAge($this->container->getParameter('cache_expiration'));
+		$response->setMaxAge($this->getParameter('cache_expiration'));
 
 		/* @var $em \Doctrine\ORM\EntityManager */
 		$em = $this->getDoctrine()->getManager();
 
-		/* @var $decklist \AppBundle\Entity\Decklist */
-		$decklist = $em->getRepository('AppBundle:Decklist')->find($decklist_id);
+		/* @var $decklist \App\Entity\Decklist */
+		$decklist = $em->getRepository(\App\Entity\Decklist::class)->find($decklist_id);
 		if (! $decklist)
 		throw new NotFoundHttpException("Unable to find decklist.");
 
-		$content = $this->renderView('AppBundle:Export:octgn.xml.twig', [
+		$content = $this->renderView('Export/octgn.xml.twig', [
 		"deck" => $decklist->getOctgnExport()
 		]);
 
@@ -989,7 +987,7 @@ class SocialController extends Controller
 		$response = new Response();
 		$response->setPrivate();
 
-		/* @var $user \AppBundle\Entity\User */
+		/* @var $user \App\Entity\User */
 		$user = $this->getUser();
 
 		$limit = 100;
@@ -1015,9 +1013,9 @@ class SocialController extends Controller
 		limit $start, $limit", array(
 		$user->getId()
 		))
-		->fetchAll(\PDO::FETCH_ASSOC);
+		->fetchAllAssociative();
 
-		$maxcount = $dbh->executeQuery("SELECT FOUND_ROWS()")->fetch(\PDO::FETCH_NUM)[0];
+		$maxcount = $dbh->executeQuery("SELECT FOUND_ROWS()")->fetchOne();
 
 		// pagination : calcul de nbpages // currpage // prevpage // nextpage
 		// à partir de $start, $limit, $count, $maxcount, $page
@@ -1040,7 +1038,7 @@ class SocialController extends Controller
 			);
 		}
 
-		return $this->render('AppBundle:Default:usercomments.html.twig',
+		return $this->render('Default/usercomments.html.twig',
 		array(
 		'user' => $user,
 		'comments' => $comments,
@@ -1062,7 +1060,7 @@ class SocialController extends Controller
 	{
 		$response = new Response();
 		$response->setPublic();
-		$response->setMaxAge($this->container->getParameter('cache_expiration'));
+		$response->setMaxAge($this->getParameter('cache_expiration'));
 
 		$limit = 100;
 		if ($page < 1)
@@ -1086,9 +1084,9 @@ class SocialController extends Controller
 		join decklist d on c.decklist_id=d.id
 		join user u on c.user_id=u.id
 		order by date_creation desc
-		limit $start, $limit", [])->fetchAll(\PDO::FETCH_ASSOC);
+		limit $start, $limit", [])->fetchAllAssociative();
 
-		$maxcount = $dbh->executeQuery("SELECT FOUND_ROWS()")->fetch(\PDO::FETCH_NUM)[0];
+		$maxcount = $dbh->executeQuery("SELECT FOUND_ROWS()")->fetchOne();
 
 		// pagination : calcul de nbpages // currpage // prevpage // nextpage
 		// à partir de $start, $limit, $count, $maxcount, $page
@@ -1111,7 +1109,7 @@ class SocialController extends Controller
 			);
 		}
 
-		return $this->render('AppBundle:Default:allcomments.html.twig',
+		return $this->render('Default/allcomments.html.twig',
 		array(
 		'comments' => $comments,
 		'url' => $request
@@ -1132,7 +1130,7 @@ class SocialController extends Controller
 	{
 		$response = new Response();
 		$response->setPublic();
-		$response->setMaxAge($this->container->getParameter('cache_expiration'));
+		$response->setMaxAge($this->getParameter('cache_expiration'));
 
 		$dbh = $this->getDoctrine()->getConnection();
 		$factions = $dbh->executeQuery(
@@ -1141,11 +1139,11 @@ class SocialController extends Controller
 		f.code
 		from faction f
 		order by f.name asc")
-		->fetchAll();
+		->fetchAllAssociative();
 
 
 		$categories = []; $on = 0; $off = 0;
-		$list_cycles = $this->getDoctrine()->getRepository('AppBundle:Cycle')->findBy([], array("position" => "ASC"));
+		$list_cycles = $this->getDoctrine()->getRepository(\App\Entity\Cycle::class)->findBy([], array("position" => "ASC"));
 		foreach($list_cycles as $cycle) {
 			$size = count($cycle->getPacks());
 			if($cycle->getPosition() == 0 || $size == 0) continue;
@@ -1172,7 +1170,7 @@ class SocialController extends Controller
 
 		}
 
-		$searchForm = $this->renderView('AppBundle:Search:form.html.twig',
+		$searchForm = $this->renderView('Search/form.html.twig',
 		array(
 		'factions' => $factions,
 		'allowed' => $categories,
@@ -1183,7 +1181,7 @@ class SocialController extends Controller
 		)
 		);
 
-		return $this->render('AppBundle:Decklist:decklists.html.twig',
+		return $this->render('Decklist/decklists.html.twig',
 		array(
 		'pagetitle' => 'Decklist Search',
 		'decklists' => null,
@@ -1201,14 +1199,14 @@ class SocialController extends Controller
 	{
 		$response = new Response();
 		$response->setPublic();
-		$response->setMaxAge($this->container->getParameter('cache_expiration'));
+		$response->setMaxAge($this->getParameter('cache_expiration'));
 
 		/* @var $dbh \Doctrine\DBAL\Driver\PDOConnection */
 		$dbh = $this->getDoctrine()->getConnection();
 
-		$users = $dbh->executeQuery("SELECT * FROM user WHERE donation>0 ORDER BY donation DESC, username", [])->fetchAll(\PDO::FETCH_ASSOC);
+		$users = $dbh->executeQuery("SELECT * FROM user WHERE donation>0 ORDER BY donation DESC, username", [])->fetchAllAssociative();
 
-		return $this->render('AppBundle:Default:donators.html.twig',
+		return $this->render('Default/donators.html.twig',
 		array(
 		'pagetitle' => 'The Gracious Donators',
 		'donators' => $users

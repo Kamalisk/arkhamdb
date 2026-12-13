@@ -1,16 +1,14 @@
 <?php
 
-namespace AppBundle\Controller;
+namespace App\Controller;
 
-use Symfony\Bundle\FrameworkBundle\Controller\Controller;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Request;
-use Nelmio\ApiDocBundle\Annotation\ApiDoc;
-use AppBundle\Entity\Deck;
-use AppBundle\Entity\Deckslot;
+use App\Entity\Deck;
+use App\Entity\Deckslot;
 use Symfony\Component\HttpFoundation\JsonResponse;
 
-class Oauth2Controller extends Controller
+class Oauth2Controller extends BaseController
 {
 	/**
 	 * Get the description of all the Decks of the authenticated user
@@ -28,7 +26,7 @@ class Oauth2Controller extends Controller
 		$response->headers->add(array('Access-Control-Allow-Origin' => '*'));
 
 		/* @var $decks Deck[] */
-		$decks = $this->getDoctrine()->getRepository('AppBundle:Deck')->findBy(['user' => $this->getUser()]);
+		$decks = $this->getDoctrine()->getRepository(\App\Entity\Deck::class)->findBy(['user' => $this->getUser()]);
 
 		$dateUpdates = array_map(function ($deck) {
 			return $deck->getDateUpdate();
@@ -73,7 +71,7 @@ class Oauth2Controller extends Controller
 		$response->headers->add(array('Access-Control-Allow-Origin' => '*'));
 
 		/* @var $deck Deck */
-		$deck = $this->getDoctrine()->getRepository('AppBundle:Deck')->find($id);
+		$deck = $this->getDoctrine()->getRepository(\App\Entity\Deck::class)->find($id);
 
 		if($deck->getUser()->getId() !== $this->getUser()->getId() &&
 			!$deck->getUser()->getIsShareDecks()) {
@@ -114,9 +112,9 @@ class Oauth2Controller extends Controller
 		$em = $this->getDoctrine()->getManager();
 
 		$investigator = false;
-		$investigator_code = filter_var($request->get('investigator'), FILTER_SANITIZE_STRING, FILTER_FLAG_NO_ENCODE_QUOTES);
-		if ($investigator_code && $card = $em->getRepository('AppBundle:Card')->findOneBy(["code" => $investigator_code])){
-			$investigator = $card = $em->getRepository('AppBundle:Card')->findOneBy(["code" => $investigator_code]);
+		$investigator_code = \App\Util\LegacyFilter::sanitizeString($request->get('investigator'), false);
+		if ($investigator_code && $card = $em->getRepository(\App\Entity\Card::class)->findOneBy(["code" => $investigator_code])){
+			$investigator = $card = $em->getRepository(\App\Entity\Card::class)->findOneBy(["code" => $investigator_code]);
 		}
 
 		if (!$investigator) {
@@ -135,7 +133,7 @@ class Oauth2Controller extends Controller
 			if (isset($deck_requirements['card']) && $deck_requirements['card']){
 				foreach($deck_requirements['card'] as $card_code => $alternates){
 					if ($card_code){
-						$card_to_add = $em->getRepository('AppBundle:Card')->findOneBy(array("code" => $card_code));
+						$card_to_add = $em->getRepository(\App\Entity\Card::class)->findOneBy(array("code" => $card_code));
 						if ($card_to_add){
 							$cards_to_add[] = $card_to_add;
 						}
@@ -149,9 +147,9 @@ class Oauth2Controller extends Controller
 				foreach($deck_requirements['random'] as $random){
 					if (isset($random['target']) && $random['target']){
 						if ($random['target'] === "subtype"){
-							$subtype = $em->getRepository('AppBundle:Subtype')->findOneBy(array("code" => $random['value']));
-							//$valid_targets = $em->getRepository('AppBundle:Card')->findBy(array("subtype" => $subtype->getId() ));
-							$valid_targets = $em->getRepository('AppBundle:Card')->findBy(array("name" => "Random Basic Weakness" ));
+							$subtype = $em->getRepository(\App\Entity\Subtype::class)->findOneBy(array("code" => $random['value']));
+							//$valid_targets = $em->getRepository(\App\Entity\Card::class)->findBy(array("subtype" => $subtype->getId() ));
+							$valid_targets = $em->getRepository(\App\Entity\Card::class)->findBy(array("name" => "Random Basic Weakness" ));
 							//print_r($subtype->getId());
 							if ($valid_targets){
 								$key = array_rand($valid_targets);
@@ -165,7 +163,7 @@ class Oauth2Controller extends Controller
 		}
 
 		$pack = $investigator->getPack();
-		$name = filter_var($request->get('name'), FILTER_SANITIZE_STRING, FILTER_FLAG_NO_ENCODE_QUOTES);
+		$name = \App\Util\LegacyFilter::sanitizeString($request->get('name'), false);
 		if(!$name) {
 			// Set a default name if one was not provided.
 			$name = sprintf("%s", $investigator->getName());
@@ -183,13 +181,13 @@ class Oauth2Controller extends Controller
 		}
 		$taboo = filter_var($request->get('taboo', 0), FILTER_SANITIZE_NUMBER_INT);
 		if ($taboo){
-			$taboo = $em->getRepository('AppBundle:Taboo')->find($taboo);
+			$taboo = $em->getRepository(\App\Entity\Taboo::class)->find($taboo);
 		}
 		if (!$taboo){
 			$taboo = null;
 		}
 
-		$meta = filter_var($request->get('meta', ""), FILTER_SANITIZE_STRING, FILTER_FLAG_NO_ENCODE_QUOTES);
+		$meta = \App\Util\LegacyFilter::sanitizeString($request->get('meta', ""), false);
 		$meta_json = "";
 		if ($meta){
 			// if meta is set, we only allow valid json
@@ -275,7 +273,7 @@ class Oauth2Controller extends Controller
 		}
 
 		/* @var $deck Deck */
-		$deck = $em->getRepository('AppBundle:Deck')->find($id);
+		$deck = $em->getRepository(\App\Entity\Deck::class)->find($id);
 		if (!$deck){
 			return false;
 		}
@@ -293,7 +291,7 @@ class Oauth2Controller extends Controller
 			]);
 		}
 
-		$meta = filter_var($request->get('meta', ""), FILTER_SANITIZE_STRING, FILTER_FLAG_NO_ENCODE_QUOTES);
+		$meta = \App\Util\LegacyFilter::sanitizeString($request->get('meta', ""), false);
 		$meta_json = "";
 		if ($meta){
 			// if meta is set, we only allow valid json
@@ -321,7 +319,7 @@ class Oauth2Controller extends Controller
 		}
 
 		if ($request->get('exiles')){
-			$exiles = filter_var_array(explode(',', $request->get('exiles')), FILTER_SANITIZE_STRING, FILTER_FLAG_NO_ENCODE_QUOTES);
+			$exiles = \App\Util\LegacyFilter::sanitizeArray(explode(',', $request->get('exiles')));
 		} else {
 			$exiles = false;
 		}
@@ -330,7 +328,7 @@ class Oauth2Controller extends Controller
 		$exile_counts=[];
 		if ($exiles) {
 			foreach ($exiles as $exile) {
-				$exile_card = $em->getRepository('AppBundle:Card')->findOneBy(array("code" => $exile));
+				$exile_card = $em->getRepository(\App\Entity\Card::class)->findOneBy(array("code" => $exile));
 				// Validate that the exile card code is valid and is exilable.
 				if ($exile_card) {
 					$filtered_exile_cards[] = $exile_card;
@@ -453,7 +451,7 @@ class Oauth2Controller extends Controller
         }
         // A deck ID was provided, so we lookup the deck that is being modified.
         /* @var $deck Deck */
-        $deck = $this->getDoctrine()->getRepository('AppBundle:Deck')->find($id);
+        $deck = $this->getDoctrine()->getRepository(\App\Entity\Deck::class)->find($id);
         if (!$deck) {
             return new JsonResponse([
                 'success' => false,
@@ -528,7 +526,7 @@ class Oauth2Controller extends Controller
 		}
 
 		// A deck ID was provided, so we lookup the deck that is being modified.
-		$deck = $this->getDoctrine()->getRepository('AppBundle:Deck')->find($id);
+		$deck = $this->getDoctrine()->getRepository(\App\Entity\Deck::class)->find($id);
 		if($deck->getUser()->getId() !== $this->getUser()->getId()) {
 			return new JsonResponse([
 				'success' => FALSE,
@@ -552,7 +550,7 @@ class Oauth2Controller extends Controller
 			]);
 		}
 
-		$meta = filter_var($request->get('meta', ""), FILTER_SANITIZE_STRING, FILTER_FLAG_NO_ENCODE_QUOTES);
+		$meta = \App\Util\LegacyFilter::sanitizeString($request->get('meta', ""), false);
 		$meta_json = "";
 		if ($meta){
 			// if meta is set, we only allow valid json
@@ -621,7 +619,7 @@ class Oauth2Controller extends Controller
 		}
 
 		// We expect all requests to include problem.
-		$problem = filter_var($request->get('problem'), FILTER_SANITIZE_STRING, FILTER_FLAG_NO_ENCODE_QUOTES);
+		$problem = \App\Util\LegacyFilter::sanitizeString($request->get('problem'), false);
 		if (!empty($problem) && !in_array($problem, [
 			'too_few_cards',
 			'too_many_cards',
@@ -637,13 +635,13 @@ class Oauth2Controller extends Controller
 
 		$taboo = filter_var($request->get('taboo', 0), FILTER_SANITIZE_NUMBER_INT);
 		if ($taboo){
-			$taboo = $em->getRepository('AppBundle:Taboo')->find($taboo);
+			$taboo = $em->getRepository(\App\Entity\Taboo::class)->find($taboo);
 		}
 		if (!$taboo){
 			$taboo = null;
 		}
 
-		$name = filter_var($request->get('name'), FILTER_SANITIZE_STRING, FILTER_FLAG_NO_ENCODE_QUOTES);
+		$name = \App\Util\LegacyFilter::sanitizeString($request->get('name'), false);
 		if(!$name) {
 			if ($deck->getName()) {
 				$name = $deck->getName();
@@ -667,7 +665,7 @@ class Oauth2Controller extends Controller
 			$description = $deck->getDescriptionMd();
 		}
 
-		$tags = filter_var($request->get('tags'), FILTER_SANITIZE_STRING, FILTER_FLAG_NO_ENCODE_QUOTES);
+		$tags = \App\Util\LegacyFilter::sanitizeString($request->get('tags'), false);
 		if (!$tags && $deck->getTags()) {
 			// Leave tags alone if they were blank.
 			$tags = $deck->getTags();
@@ -728,12 +726,12 @@ class Oauth2Controller extends Controller
 	public function publishDeckAction($id, Request $request)
 	{
 		/* @var $deck Deck */
-		$deck = $this->getDoctrine()->getRepository('AppBundle:Deck')->find($id);
+		$deck = $this->getDoctrine()->getRepository(\App\Entity\Deck::class)->find($id);
 		if ($this->getUser()->getId() !== $deck->getUser()->getId()) {
 			throw $this->createAccessDeniedException("Access denied to this object.");
 		}
 
-		$name = filter_var($request->request->get('name'), FILTER_SANITIZE_STRING, FILTER_FLAG_NO_ENCODE_QUOTES);
+		$name = \App\Util\LegacyFilter::sanitizeString($request->request->get('name'), false);
 		$descriptionMd = trim($request->request->get('description_md'));
 		if (!$descriptionMd || strlen($descriptionMd) < 50){
 			// description too short
@@ -743,7 +741,7 @@ class Oauth2Controller extends Controller
 			]);
 		}
 		$tournament_id = intval(filter_var($request->request->get('tournament_id'), FILTER_SANITIZE_NUMBER_INT));
-		$tournament = $this->getDoctrine()->getManager()->getRepository('AppBundle:Tournament')->find($tournament_id);
+		$tournament = $this->getDoctrine()->getManager()->getRepository(\App\Entity\Tournament::class)->find($tournament_id);
 
 		$precedent_id = trim($request->request->get('precedent'));
 		if(!preg_match('/^\d+$/', $precedent_id))
@@ -758,7 +756,7 @@ class Oauth2Controller extends Controller
 				$precedent_id = null;
 			}
 		}
-		$precedent = $precedent_id ? $em->getRepository('AppBundle:Decklist')->find($precedent_id) : null;
+		$precedent = $precedent_id ? $em->getRepository(\App\Entity\Decklist::class)->find($precedent_id) : null;
 
         try
         {

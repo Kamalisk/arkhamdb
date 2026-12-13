@@ -1,29 +1,28 @@
 <?php
-namespace AppBundle\Controller;
+namespace App\Controller;
 
-use Symfony\Bundle\FrameworkBundle\Controller\Controller;
 use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
-use AppBundle\Entity\Deck;
-use AppBundle\Entity\Deckslot;
-use AppBundle\Entity\Card;
-use AppBundle\Model\DeckManager;
+use App\Entity\Deck;
+use App\Entity\Deckslot;
+use App\Entity\Card;
+use App\Model\DeckManager;
 use Doctrine\ORM\EntityManager;
 use Symfony\Component\HttpFoundation\Request;
-use AppBundle\Entity\Deckchange;
-use AppBundle\Helper\DeckValidationHelper;
+use App\Entity\Deckchange;
+use App\Helper\DeckValidationHelper;
 
 
-class BuilderController extends Controller
+class BuilderController extends BaseController
 {
 
 	public function buildformAction (Request $request)
 	{
 		$response = new Response();
 		$response->setPublic();
-		$response->setMaxAge($this->container->getParameter('cache_expiration'));
+		$response->setMaxAge($this->getParameter('cache_expiration'));
 
 		/* @var $em \Doctrine\ORM\EntityManager */
 		$em = $this->getDoctrine()->getManager();
@@ -32,8 +31,8 @@ class BuilderController extends Controller
 		$collection = $user->getOwnedPacks();
 		$packs_owned = explode(",", $collection);
 
-		$type = $em->getRepository('AppBundle:Type')->findOneBy(['code' => 'investigator']);
-		$investigators = $em->getRepository('AppBundle:Card')->findBy(['type' => $type,  "hidden" => false, "permanent" => false], ["name"=>"ASC" ]);
+		$type = $em->getRepository(\App\Entity\Type::class)->findOneBy(['code' => 'investigator']);
+		$investigators = $em->getRepository(\App\Entity\Card::class)->findBy(['type' => $type,  "hidden" => false, "permanent" => false], ["name"=>"ASC" ]);
 
 		$all_investigators = [];
 		$classes = [];
@@ -51,7 +50,7 @@ class BuilderController extends Controller
 				if (isset($deck_requirements['card']) && $deck_requirements['card']){
 					foreach($deck_requirements['card'] as $card_code){
 						if ($card_code){
-							$card_to_add = $em->getRepository('AppBundle:Card')->findOneBy(array("code" => $card_code));
+							$card_to_add = $em->getRepository(\App\Entity\Card::class)->findOneBy(array("code" => $card_code));
 							if ($card_to_add){
 								$cards_to_add[] = $card_to_add;
 							}
@@ -106,7 +105,7 @@ class BuilderController extends Controller
 		}
 		ksort($all_investigators);
 
-		return $this->render('AppBundle:Builder:initbuild.html.twig', [
+		return $this->render('Builder/initbuild.html.twig', [
 			'pagetitle' => "New deck",
 			'investigators' => $all_investigators,
 			'classes' => $classes,
@@ -126,7 +125,7 @@ class BuilderController extends Controller
 			return $this->redirect($this->generateUrl('deck_buildform'));
 		}
 
-		$investigator = $em->getRepository('AppBundle:Card')->findOneBy(array("code" => $investigator_code));
+		$investigator = $em->getRepository(\App\Entity\Card::class)->findOneBy(array("code" => $investigator_code));
 		if(!$investigator)
 		{
 			$this->get('session')->getFlashBag()->set('error', "An investigator is required.");
@@ -141,7 +140,7 @@ class BuilderController extends Controller
 			if (isset($deck_requirements['card']) && $deck_requirements['card']){
 				foreach($deck_requirements['card'] as $card_code => $alternates){
 					if ($card_code){
-						$card_to_add = $em->getRepository('AppBundle:Card')->findOneBy(array("code" => $card_code));
+						$card_to_add = $em->getRepository(\App\Entity\Card::class)->findOneBy(array("code" => $card_code));
 						if ($card_to_add){
 							$cards_to_add[$card_to_add->getCode()] = [
 								'card' => $card_to_add,
@@ -158,9 +157,9 @@ class BuilderController extends Controller
 				foreach($deck_requirements['random'] as $random){
 					if (isset($random['target']) && $random['target']){
 						if ($random['target'] === "subtype"){
-							$subtype = $em->getRepository('AppBundle:Subtype')->findOneBy(array("code" => $random['value']));
-							//$valid_targets = $em->getRepository('AppBundle:Card')->findBy(array("subtype" => $subtype->getId() ));
-							$valid_targets = $em->getRepository('AppBundle:Card')->findBy(array("name" => "Random Basic Weakness" ));
+							$subtype = $em->getRepository(\App\Entity\Subtype::class)->findOneBy(array("code" => $random['value']));
+							//$valid_targets = $em->getRepository(\App\Entity\Card::class)->findBy(array("subtype" => $subtype->getId() ));
+							$valid_targets = $em->getRepository(\App\Entity\Card::class)->findBy(array("name" => "Random Basic Weakness" ));
 							//print_r($subtype->getId());
 							if ($valid_targets){
 								$key = array_rand($valid_targets);
@@ -211,7 +210,7 @@ class BuilderController extends Controller
 
 		if ($user->getIsTaboo()) {
 			// get latest taboo
-			$taboo = $em->getRepository('AppBundle:Taboo')->findOneBy(['active' => true], ['dateStart' => 'DESC'], 1, 0);
+			$taboo = $em->getRepository(\App\Entity\Taboo::class)->findOneBy(['active' => true], ['dateStart' => 'DESC'], 1, 0);
 			if ($taboo)	{
 				$deck->setTaboo($taboo);
 			}
@@ -236,11 +235,11 @@ class BuilderController extends Controller
 	{
 		$response = new Response();
 		$response->setPublic();
-		$response->setMaxAge($this->container->getParameter('cache_expiration'));
+		$response->setMaxAge($this->getParameter('cache_expiration'));
 
-		$factions = $this->getDoctrine()->getRepository('AppBundle:Faction')->findAll();
+		$factions = $this->getDoctrine()->getRepository(\App\Entity\Faction::class)->findAll();
 
-		return $this->render('AppBundle:Builder:directimport.html.twig',
+		return $this->render('Builder/directimport.html.twig',
 			array(
 			'pagetitle' => "Import a deck",
 			'factions' => array_map(function ($faction) { return [ 'code' => $faction->getCode(), 'name' => $faction->getName() ]; }, $factions)
@@ -251,7 +250,7 @@ class BuilderController extends Controller
 	public function fileimportAction (Request $request)
 	{
 
-		$filetype = filter_var($request->get('type'), FILTER_SANITIZE_STRING);
+		$filetype = \App\Util\LegacyFilter::sanitizeString($request->get('type'));
 		$uploadedFile = $request->files->get('upfile');
 		if (! isset($uploadedFile)){
 			return new Response('No file');
@@ -284,7 +283,7 @@ class BuilderController extends Controller
 			'description' => $parse['description']
 		);
 
-		return $this->forward('AppBundle:Builder:save', $properties);
+		return $this->forward('App\Controller\BuilderController::saveAction', $properties);
 	}
 
 	public function parseTextImport ($text)
@@ -325,7 +324,7 @@ class BuilderController extends Controller
 				$search['xp'] = (int)$level;
 			}
 
-			$card = $em->getRepository('AppBundle:Card')->findOneBy($search);
+			$card = $em->getRepository(\App\Entity\Card::class)->findOneBy($search);
 			if ($card) {
 				echo $card->getCode();
 				if ($card->getType()->getCode() == "investigator"){
@@ -369,14 +368,14 @@ class BuilderController extends Controller
 		$faction = null;
 		$previousId = "";
 		foreach ($octgnIds as $octgnId => $qty) {
-			$card = $em->getRepository('AppBundle:Card')->findOneBy(array(
+			$card = $em->getRepository(\App\Entity\Card::class)->findOneBy(array(
 				'octgnId' => $octgnId
 			));
 			if ($card) {
 				$content[$card->getCode()] = $qty;
 			}
 			else {
-				$faction = $faction ?: $em->getRepository('AppBundle:Card')->findOneBy(array(
+				$faction = $faction ?: $em->getRepository(\App\Entity\Card::class)->findOneBy(array(
 					'octgnId' => $previousId.":".$octgnId
 				));
 			}
@@ -398,13 +397,13 @@ class BuilderController extends Controller
 		/* @var $em \Doctrine\ORM\EntityManager */
 		$em = $this->getDoctrine()->getManager();
 
-		/* @var $deck \AppBundle\Entity\Deck */
-		$deck = $em->getRepository('AppBundle:Deck')->find($deck_id);
+		/* @var $deck \App\Entity\Deck */
+		$deck = $em->getRepository(\App\Entity\Deck::class)->find($deck_id);
 
 		$is_owner = $this->getUser() && $this->getUser()->getId() == $deck->getUser()->getId();
 		if(!$deck->getUser()->getIsShareDecks() && !$is_owner) {
 			return $this->render(
-				'AppBundle:Default:error.html.twig',
+				'Default/error.html.twig',
 				array(
 					'pagetitle' => "Error",
 					'error' => 'You are not allowed to view this deck. To get access, you can ask the deck owner to enable "Share your decks" on their account.'
@@ -412,7 +411,7 @@ class BuilderController extends Controller
 			);
 		}
 
-		$content = $this->renderView('AppBundle:Export:plain.txt.twig', [
+		$content = $this->renderView('Export/plain.txt.twig', [
 			"deck" => $deck->getTextExport()
 		]);
 		$content = str_replace("\n", "\r\n", $content);
@@ -434,13 +433,13 @@ class BuilderController extends Controller
 		/* @var $em \Doctrine\ORM\EntityManager */
 		$em = $this->getDoctrine()->getManager();
 
-		/* @var $deck \AppBundle\Entity\Deck */
-		$deck = $em->getRepository('AppBundle:Deck')->find($deck_id);
+		/* @var $deck \App\Entity\Deck */
+		$deck = $em->getRepository(\App\Entity\Deck::class)->find($deck_id);
 
 		$is_owner = $this->getUser() && $this->getUser()->getId() == $deck->getUser()->getId();
 		if(!$deck->getUser()->getIsShareDecks() && !$is_owner) {
 			return $this->render(
-				'AppBundle:Default:error.html.twig',
+				'Default/error.html.twig',
 				array(
 					'pagetitle' => "Error",
 					'error' => 'You are not allowed to view this deck. To get access, you can ask the deck owner to enable "Share your decks" on their account.'
@@ -448,7 +447,7 @@ class BuilderController extends Controller
 			);
 		}
 
-		$content = $this->renderView('AppBundle:Export:octgn.xml.twig', [
+		$content = $this->renderView('Export/octgn.xml.twig', [
 			"deck" => $deck->getOctgnExport()
 		]);
 
@@ -469,13 +468,13 @@ class BuilderController extends Controller
 		/* @var $em \Doctrine\ORM\EntityManager */
 		$em = $this->getDoctrine()->getManager();
 
-		/* @var $deck \AppBundle\Entity\Deck */
-		$deck = $em->getRepository('AppBundle:Deck')->find($deck_id);
+		/* @var $deck \App\Entity\Deck */
+		$deck = $em->getRepository(\App\Entity\Deck::class)->find($deck_id);
 
 		$is_owner = $this->getUser() && $this->getUser()->getId() == $deck->getUser()->getId();
 		if(!$deck->getUser()->getIsShareDecks() && !$is_owner) {
 			return $this->render(
-				'AppBundle:Default:error.html.twig',
+				'Default/error.html.twig',
 				array(
 					'pagetitle' => "Error",
 					'error' => 'You are not allowed to view this deck. To get access, you can ask the deck owner to enable "Share your decks" on their account.'
@@ -495,7 +494,7 @@ class BuilderController extends Controller
 		foreach ($deck->getSideSlots() as $slot) {
 			$side_content[$slot->getCard()->getCode()] = $slot->getQuantity();
 		}
-		return $this->forward('AppBundle:Builder:save',
+		return $this->forward('App\Controller\BuilderController::saveAction',
 			array(
 				'name' => $deck->getName().' (clone)',
 				'faction_code' => $deck->getCharacter()->getCode(),
@@ -519,7 +518,7 @@ class BuilderController extends Controller
 		$deck_id = filter_var($request->get('upgrade_deck'), FILTER_SANITIZE_NUMBER_INT);
 		$xp = filter_var($request->get('xp'), FILTER_SANITIZE_NUMBER_INT);
 		if ($request->get('exiles')){
-			$exiles = filter_var_array($request->get('exiles'), FILTER_SANITIZE_STRING, FILTER_FLAG_NO_ENCODE_QUOTES);
+			$exiles = \App\Util\LegacyFilter::sanitizeArray($request->get('exiles'));
 		} else {
 			$exiles = false;
 		}
@@ -527,7 +526,7 @@ class BuilderController extends Controller
 		$filtered_exile_cards = [];
 		if ($exiles){
 			foreach ($exiles as $exile) {
-				$exile_card = $em->getRepository('AppBundle:Card')->findOneBy(array("code" => $exile));
+				$exile_card = $em->getRepository(\App\Entity\Card::class)->findOneBy(array("code" => $exile));
 				if ($exile_card){
 					$filtered_exile_cards[] = $exile_card;
 					$filtered_exiles[] = $exile_card->getCode();
@@ -535,15 +534,15 @@ class BuilderController extends Controller
 			}
 		}
 
-		/* @var $deck \AppBundle\Entity\Deck */
-		$deck = $em->getRepository('AppBundle:Deck')->find($deck_id);
+		/* @var $deck \App\Entity\Deck */
+		$deck = $em->getRepository(\App\Entity\Deck::class)->find($deck_id);
 		if (!$deck){
 			return false;
 		}
 		$is_owner = $this->getUser() && $this->getUser()->getId() == $deck->getUser()->getId();
 		if(!$is_owner) {
 			return $this->render(
-				'AppBundle:Default:error.html.twig',
+				'Default/error.html.twig',
 				array(
 					'pagetitle' => "Error",
 					'error' => 'You are not allowed to view this deck. To get access, you can ask the deck owner to enable "Share your decks" on their account.'
@@ -570,7 +569,7 @@ class BuilderController extends Controller
 		foreach ($deck->getSideSlots() as $slot) {
 			$side_content[$slot->getCard()->getCode()] = $slot->getQuantity();
 		}
-		return $this->forward('AppBundle:Builder:save',
+		return $this->forward('App\Controller\BuilderController::saveAction',
 		array(
 			'name' => $deck->getName().'',
 			'faction_code' => $deck->getCharacter()->getCode(),
@@ -597,7 +596,7 @@ class BuilderController extends Controller
 		$em = $this->getDoctrine()->getManager();
 
 		$user = $this->getUser();
-		$decks = $em->getRepository('AppBundle:Deck')->findBy(["user"=> $user->getId(), "nextDeck" => null], array("dateUpdate" => "DESC"));
+		$decks = $em->getRepository(\App\Entity\Deck::class)->findBy(["user"=> $user->getId(), "nextDeck" => null], array("dateUpdate" => "DESC"));
 		if (count($decks) > $user->getMaxNbDecks())
 		return new Response('You have reached the maximum number of decks allowed. Delete some decks or increase your reputation.');
 
@@ -605,7 +604,7 @@ class BuilderController extends Controller
 		$deck = null;
 		$source_deck = null;
 		if($id) {
-			$deck = $em->getRepository('AppBundle:Deck')->find($id);
+			$deck = $em->getRepository(\App\Entity\Deck::class)->find($id);
 			if (!$deck || $user->getId() != $deck->getUser()->getId()) {
 				throw new UnauthorizedHttpException("You don't have access to this deck.");
 			}
@@ -618,9 +617,9 @@ class BuilderController extends Controller
 		// XXX
 		// check for investigator here
 		$investigator = false;
-		$investigator_code = filter_var($request->get('faction_code'), FILTER_SANITIZE_STRING, FILTER_FLAG_NO_ENCODE_QUOTES);
-		if ($investigator_code && $card = $em->getRepository('AppBundle:Card')->findOneBy(["code" => $investigator_code])){
-			$investigator = $card = $em->getRepository('AppBundle:Card')->findOneBy(["code" => $investigator_code]);
+		$investigator_code = \App\Util\LegacyFilter::sanitizeString($request->get('faction_code'), false);
+		if ($investigator_code && $card = $em->getRepository(\App\Entity\Card::class)->findOneBy(["code" => $investigator_code])){
+			$investigator = $card = $em->getRepository(\App\Entity\Card::class)->findOneBy(["code" => $investigator_code]);
 		}
 
 		$cancel_edits = (boolean) filter_var($request->get('cancel_edits'), FILTER_SANITIZE_NUMBER_INT);
@@ -655,21 +654,21 @@ class BuilderController extends Controller
 			}
 		}
 
-		$name = filter_var($request->get('name'), FILTER_SANITIZE_STRING, FILTER_FLAG_NO_ENCODE_QUOTES);
-		$problem = filter_var($request->get('problem'), FILTER_SANITIZE_STRING, FILTER_FLAG_NO_ENCODE_QUOTES);
+		$name = \App\Util\LegacyFilter::sanitizeString($request->get('name'), false);
+		$problem = \App\Util\LegacyFilter::sanitizeString($request->get('problem'), false);
 		$decklist_id = filter_var($request->get('decklist_id'), FILTER_SANITIZE_NUMBER_INT);
 		$xp_spent = filter_var($request->get('xp_spent', 0), FILTER_SANITIZE_NUMBER_INT);
 		$xp_adjustment = filter_var($request->get('xp_adjustment', 0), FILTER_SANITIZE_NUMBER_INT);
 		$description = trim($request->get('description'));
-		$tags = filter_var($request->get('tags'), FILTER_SANITIZE_STRING, FILTER_FLAG_NO_ENCODE_QUOTES);
+		$tags = \App\Util\LegacyFilter::sanitizeString($request->get('tags'), false);
 		$taboo = filter_var($request->get('taboo', 0), FILTER_SANITIZE_NUMBER_INT);
 		if ($taboo){
-			$taboo = $em->getRepository('AppBundle:Taboo')->find($taboo);
+			$taboo = $em->getRepository(\App\Entity\Taboo::class)->find($taboo);
 		}
 		if (!$taboo){
 			$taboo = null;
 		}
-		$meta = filter_var($request->get('meta', ""), FILTER_SANITIZE_STRING, FILTER_FLAG_NO_ENCODE_QUOTES);
+		$meta = \App\Util\LegacyFilter::sanitizeString($request->get('meta', ""), false);
 		$meta_json = "";
 		if ($meta){
 			// if meta is set, we only allow valid json
@@ -719,7 +718,7 @@ class BuilderController extends Controller
 		$id = filter_var($request->get('id'), FILTER_SANITIZE_NUMBER_INT);
 		$deck = null;
 		if($id) {
-			$deck = $em->getRepository('AppBundle:Deck')->find($id);
+			$deck = $em->getRepository(\App\Entity\Deck::class)->find($id);
 			if (!$deck || $user->getId() != $deck->getUser()->getId()) {
 				throw new UnauthorizedHttpException("You don't have access to this deck.");
 			}
@@ -728,7 +727,7 @@ class BuilderController extends Controller
 
 		if(!$deck || !$is_owner) {
 			return $this->render(
-				'AppBundle:Default:error.html.twig',
+				'Default/error.html.twig',
 				array(
 					'pagetitle' => "Error",
 					'error' => 'You are not allowed to view this deck. To get access, you can ask the deck owner to enable "Share your decks" on their account.'
@@ -751,7 +750,7 @@ class BuilderController extends Controller
 		$em = $this->getDoctrine()->getManager();
 
 		$deck_id = filter_var($request->get('deck_id'), FILTER_SANITIZE_NUMBER_INT);
-		$deck = $em->getRepository('AppBundle:Deck')->find($deck_id);
+		$deck = $em->getRepository(\App\Entity\Deck::class)->find($deck_id);
 		if (! $deck)
 		return $this->redirect($this->generateUrl('decks_list'));
 		if ($this->getUser()->getId() != $deck->getUser()->getId())
@@ -780,7 +779,7 @@ class BuilderController extends Controller
 		foreach($list_id as $id)
 		{
 			/* @var $deck Deck */
-			$deck = $em->getRepository('AppBundle:Deck')->find($id);
+			$deck = $em->getRepository(\App\Entity\Deck::class)->find($id);
 			if(!$deck) continue;
 			if ($this->getUser()->getId() != $deck->getUser()->getId()) continue;
 
@@ -809,12 +808,12 @@ class BuilderController extends Controller
 	public function editAction ($deck_id)
 	{
 
-		$deck = $this->getDoctrine()->getManager()->getRepository('AppBundle:Deck')->find($deck_id);
+		$deck = $this->getDoctrine()->getManager()->getRepository(\App\Entity\Deck::class)->find($deck_id);
 
 		if (!$deck || $this->getUser()->getId() != $deck->getUser()->getId())
 		{
 			return $this->render(
-				'AppBundle:Default:error.html.twig',
+				'Default/error.html.twig',
 					array(
 					'pagetitle' => "Error",
 					'error' => 'You are not allowed to view this deck.'
@@ -823,7 +822,7 @@ class BuilderController extends Controller
 		}
 		$upgraded = false;
 		return $this->render(
-			'AppBundle:Builder:deckedit.html.twig',
+			'Builder/deckedit.html.twig',
 			array(
 				'pagetitle' => "Deckbuilder",
 				'deck' => $deck,
@@ -834,11 +833,11 @@ class BuilderController extends Controller
 
 	public function viewAction ($deck_id)
 	{
-		$deck = $this->getDoctrine()->getManager()->getRepository('AppBundle:Deck')->find($deck_id);
+		$deck = $this->getDoctrine()->getManager()->getRepository(\App\Entity\Deck::class)->find($deck_id);
 
 		if(!$deck) {
 			return $this->render(
-				'AppBundle:Default:error.html.twig',
+				'Default/error.html.twig',
 				array(
 					'pagetitle' => "Error",
 					'error' => "This deck doesn't exist."
@@ -849,7 +848,7 @@ class BuilderController extends Controller
 		$is_owner = $this->getUser() && $this->getUser()->getId() == $deck->getUser()->getId();
 		if(!$deck->getUser()->getIsShareDecks() && !$is_owner) {
 			return $this->render(
-				'AppBundle:Default:error.html.twig',
+				'Default/error.html.twig',
 				array(
 					'pagetitle' => "Error",
 					'error' => 'You are not allowed to view this deck. To get access, you can ask the deck owner to enable "Share your decks" on their account.'
@@ -870,10 +869,10 @@ class BuilderController extends Controller
 			$octgnable = true;
 		}
 
-		//$tournaments = $this->getDoctrine()->getManager()->getRepository('AppBundle:Tournament')->findAll();
+		//$tournaments = $this->getDoctrine()->getManager()->getRepository(\App\Entity\Tournament::class)->findAll();
 
 		return $this->render(
-		'AppBundle:Builder:deckview.html.twig',
+		'Builder/deckview.html.twig',
 			array(
 				'pagetitle' => "Deckbuilder",
 				'deck' => $deck,
@@ -891,15 +890,15 @@ class BuilderController extends Controller
 	{
 		$entityManager = $this->getDoctrine()->getManager();
 
-		/* @var $deck1 \AppBundle\Entity\Deck */
-		$deck1 = $entityManager->getRepository('AppBundle:Deck')->find($deck1_id);
+		/* @var $deck1 \App\Entity\Deck */
+		$deck1 = $entityManager->getRepository(\App\Entity\Deck::class)->find($deck1_id);
 
-		/* @var $deck2 \AppBundle\Entity\Deck */
-		$deck2 = $entityManager->getRepository('AppBundle:Deck')->find($deck2_id);
+		/* @var $deck2 \App\Entity\Deck */
+		$deck2 = $entityManager->getRepository(\App\Entity\Deck::class)->find($deck2_id);
 
 		if(!$deck1 || !$deck2) {
 			return $this->render(
-				'AppBundle:Default:error.html.twig',
+				'Default/error.html.twig',
 				array(
 					'pagetitle' => "Error",
 					'error' => 'This deck cannot be found.'
@@ -910,7 +909,7 @@ class BuilderController extends Controller
 		$is_owner = $this->getUser() && $this->getUser()->getId() == $deck1->getUser()->getId();
 		if(!$deck1->getUser()->getIsShareDecks() && !$is_owner) {
 			return $this->render(
-				'AppBundle:Default:error.html.twig',
+				'Default/error.html.twig',
 				array(
 					'pagetitle' => "Error",
 					'error' => 'You are not allowed to view this deck. To get access, you can ask the deck owner to enable "Share your decks" on their account.'
@@ -921,7 +920,7 @@ class BuilderController extends Controller
 		$is_owner = $this->getUser() && $this->getUser()->getId() == $deck2->getUser()->getId();
 		if(!$deck2->getUser()->getIsShareDecks() && !$is_owner) {
 			return $this->render(
-				'AppBundle:Default:error.html.twig',
+				'Default/error.html.twig',
 				array(
 					'pagetitle' => "Error",
 					'error' => 'You are not allowed to view this deck. To get access, you can ask the deck owner to enable "Share your decks" on their account.'
@@ -933,32 +932,32 @@ class BuilderController extends Controller
 
 		$drawIntersection = $this->get('diff')->getSlotsDiff([$deck1->getSlots()->getDrawDeck(), $deck2->getSlots()->getDrawDeck()]);
 
-		return $this->render('AppBundle:Compare:deck_compare.html.twig', [
+		return $this->render('Compare/deck_compare.html.twig', [
 			'deck1' => $deck1,
 			'deck2' => $deck2,
 			'draw_deck' => $drawIntersection,
 		]);
 	}
 
-	public function listAction ($page = 1, Request $request)
+	public function listAction (Request $request, $page = 1)
 	{
 		$dbh = $this->getDoctrine()->getConnection();
-		/* @var $user \AppBundle\Entity\User */
+		/* @var $user \App\Entity\User */
 		$user = $this->getUser();
 
 		//$decks = $this->get('decks')->getByUser($user, FALSE);
 		$em = $this->getDoctrine()->getManager();
-		$decks = $em->getRepository('AppBundle:Deck')->findBy(["user"=> $user->getId(), "nextDeck" => null], array("dateUpdate" => "DESC"));
+		$decks = $em->getRepository(\App\Entity\Deck::class)->findBy(["user"=> $user->getId(), "nextDeck" => null], array("dateUpdate" => "DESC"));
 		$tournaments = [];
 
-		$investigator_code = filter_var($request->query->get('investigator'), FILTER_SANITIZE_STRING);
-		$tag = filter_var($request->query->get('tag'), FILTER_SANITIZE_STRING);
-		$sort = filter_var($request->query->get('sort'), FILTER_SANITIZE_STRING);
-		$category = filter_var($request->query->get('category'), FILTER_SANITIZE_STRING);
-		$collection = filter_var($request->query->get('collection'), FILTER_SANITIZE_STRING);
+		$investigator_code = \App\Util\LegacyFilter::sanitizeString($request->query->get('investigator'));
+		$tag = \App\Util\LegacyFilter::sanitizeString($request->query->get('tag'));
+		$sort = \App\Util\LegacyFilter::sanitizeString($request->query->get('sort'));
+		$category = \App\Util\LegacyFilter::sanitizeString($request->query->get('category'));
+		$collection = \App\Util\LegacyFilter::sanitizeString($request->query->get('collection'));
 		$perPage = filter_var($request->query->get('perPage'), FILTER_SANITIZE_NUMBER_INT);
-		$cards_code = $request->query->get('cards');
-		$deck_name = filter_var($request->query->get('name'), FILTER_SANITIZE_STRING);
+		$cards_code = ($request->query->all()['cards'] ?? null);
+		$deck_name = \App\Util\LegacyFilter::sanitizeString($request->query->get('name'));
 
 		/**
 		* @var $deck_manager DeckManager
@@ -978,8 +977,8 @@ class BuilderController extends Controller
 
 		$paginator = $deck_manager->findDecksWithComplexSearch($user);
 
-		$investigator_type = $this->getDoctrine()->getRepository('AppBundle:Type')->findOneBy(['code' => 'investigator'], ['id' => 'DESC']);
-		$all_investigators = $this->getDoctrine()->getRepository('AppBundle:Card')->findBy(['type' => $investigator_type, "duplicate_of" => null, "alternate_of" => null, "hidden" => false, "permanent" => false], ['name' => 'ASC']);
+		$investigator_type = $this->getDoctrine()->getRepository(\App\Entity\Type::class)->findOneBy(['code' => 'investigator'], ['id' => 'DESC']);
+		$all_investigators = $this->getDoctrine()->getRepository(\App\Entity\Card::class)->findBy(['type' => $investigator_type, "duplicate_of" => null, "alternate_of" => null, "hidden" => false, "permanent" => false], ['name' => 'ASC']);
 
 		$unique_investigators = [];
 		$investigators = [];
@@ -1010,15 +1009,15 @@ class BuilderController extends Controller
 			join faction f on f.id=c.faction_id
 			join pack p on p.id = c.pack_id
 			where c.code in (?)
-			order by c.code desc", array($cards_code), array(\Doctrine\DBAL\Connection::PARAM_INT_ARRAY))
-			->fetchAll();
+			order by c.code desc", array($cards_code), array(\Doctrine\DBAL\ArrayParameterType::INTEGER))
+			->fetchAllAssociative();
 
 			foreach($cards as $card) {
-				$cardFilters .= $this->renderView('AppBundle:Search:card.html.twig', $card);
+				$cardFilters .= $this->renderView('Search/card.html.twig', $card);
 			}
 		}
 
-		$header = $this->renderView('AppBundle:Builder:form-quick.html.twig',
+		$header = $this->renderView('Builder/form-quick.html.twig',
 			array(
 				'investigators' => $investigators,
 				'investigator_code' => $investigator_code,
@@ -1063,7 +1062,7 @@ class BuilderController extends Controller
 		}
 
 		if(count($decks)) {
-			return $this->render('AppBundle:Builder:decks.html.twig',
+			return $this->render('Builder/decks.html.twig',
 				array(
 					'pagetitle' => "My Decks",
 					'pagedescription' => "Create custom decks with the help of a powerful deckbuilder.",
@@ -1082,7 +1081,7 @@ class BuilderController extends Controller
 				)
 			);
 		} else {
-			return $this->render('AppBundle:Builder:no-decks.html.twig',
+			return $this->render('Builder/no-decks.html.twig',
 				array(
 					'pagetitle' => "My Decks",
 					'pagedescription' => "Create custom decks with the help of a powerful deckbuilder.",
@@ -1097,8 +1096,8 @@ class BuilderController extends Controller
 		/* @var $em \Doctrine\ORM\EntityManager */
 		$em = $this->getDoctrine()->getManager();
 
-		/* @var $decklist \AppBundle\Entity\Decklist */
-		$decklist = $em->getRepository('AppBundle:Decklist')->find($decklist_id);
+		/* @var $decklist \App\Entity\Decklist */
+		$decklist = $em->getRepository(\App\Entity\Decklist::class)->find($decklist_id);
 
 		$content = [];
 		$side_content = [];
@@ -1112,7 +1111,7 @@ class BuilderController extends Controller
 		foreach ($decklist->getSideSlots() as $slot) {
 			$side_content[$slot->getCard()->getCode()] = $slot->getQuantity();
 		}
-		return $this->forward('AppBundle:Builder:save',
+		return $this->forward('App\Controller\BuilderController::saveAction',
 			array(
 				'name' => $decklist->getName(),
 				'faction_code' => $decklist->getCharacter()->getCode(),
@@ -1128,7 +1127,7 @@ class BuilderController extends Controller
 
 	public function downloadallAction()
 	{
-		/* @var $user \AppBundle\Entity\User */
+		/* @var $user \App\Entity\User */
 		$user = $this->getUser();
 		/* @var $em \Doctrine\ORM\EntityManager */
 		$em = $this->getDoctrine()->getManager();
@@ -1145,7 +1144,7 @@ class BuilderController extends Controller
 				$content = [];
 				foreach($deck['cards'] as $slot)
 				{
-					$card = $em->getRepository('AppBundle:Card')->findOneBy(array('code' => $slot['card_code']));
+					$card = $em->getRepository(\App\Entity\Card::class)->findOneBy(array('code' => $slot['card_code']));
 					if(!$card) continue;
 					$cardname = $card->getName();
 					$packname = $card->getPack()->getName();
@@ -1223,7 +1222,7 @@ class BuilderController extends Controller
 
 		$deck_id = $request->get('deck_id');
 
-		$deck = $em->getRepository('AppBundle:Deck')->find($deck_id);
+		$deck = $em->getRepository(\App\Entity\Deck::class)->find($deck_id);
 		if(!$deck) {
 			throw new BadRequestHttpException("Cannot find deck ".$deck_id);
 		}

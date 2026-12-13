@@ -1,13 +1,12 @@
 <?php
 
-namespace AppBundle\Controller;
+namespace App\Controller;
 
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Bundle\FrameworkBundle\Controller\Controller;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Cookie;
 
-class SearchController extends Controller
+class SearchController extends BaseController
 {
 
 	public static $searchKeys = array(
@@ -86,21 +85,21 @@ class SearchController extends Controller
 	{
 		$response = new Response();
 		$response->setPublic();
-		$response->setMaxAge($this->container->getParameter('cache_expiration'));
+		$response->setMaxAge($this->getParameter('cache_expiration'));
 
 		$dbh = $this->getDoctrine()->getConnection();
 
 		//$packs = $this->get('cards_data')->allsetsdata();
 
-		$cycles = $this->getDoctrine()->getRepository('AppBundle:Cycle')->findAll();
-		$types = $this->getDoctrine()->getRepository('AppBundle:Type')->findAll();
-		$packs = $this->getDoctrine()->getRepository('AppBundle:Pack')->findAll();
-		$subtypes = $this->getDoctrine()->getRepository('AppBundle:Subtype')->findAll();
-		$factions = $this->getDoctrine()->getRepository('AppBundle:Faction')->findAllAndOrderByName();
-		$encounters = $this->getDoctrine()->getRepository('AppBundle:Encounter')->findBy([], array("id" => "ASC"));
+		$cycles = $this->getDoctrine()->getRepository(\App\Entity\Cycle::class)->findAll();
+		$types = $this->getDoctrine()->getRepository(\App\Entity\Type::class)->findAll();
+		$packs = $this->getDoctrine()->getRepository(\App\Entity\Pack::class)->findAll();
+		$subtypes = $this->getDoctrine()->getRepository(\App\Entity\Subtype::class)->findAll();
+		$factions = $this->getDoctrine()->getRepository(\App\Entity\Faction::class)->findAllAndOrderByName();
+		$encounters = $this->getDoctrine()->getRepository(\App\Entity\Encounter::class)->findBy([], array("id" => "ASC"));
 
 		// use the repo to get translations
-		$list_traits = $this->getDoctrine()->getRepository('AppBundle:Card')->findTraits();
+		$list_traits = $this->getDoctrine()->getRepository(\App\Entity\Card::class)->findTraits();
 
 		$traits = [];
 		foreach($list_traits as $card) {
@@ -112,7 +111,7 @@ class SearchController extends Controller
 		$traits = array_filter(array_keys($traits));
 		sort($traits);
 
-		$list_slots = $this->getDoctrine()->getRepository('AppBundle:Card')->findSlots();
+		$list_slots = $this->getDoctrine()->getRepository(\App\Entity\Card::class)->findSlots();
 
 		$slots = [];
 		foreach($list_slots as $card) {
@@ -124,20 +123,20 @@ class SearchController extends Controller
 		$slots = array_filter(array_keys($slots));
 		sort($slots);
 
-		$list_illustrators = $dbh->executeQuery("SELECT DISTINCT c.illustrator FROM card c WHERE c.illustrator != '' ORDER BY c.illustrator")->fetchAll();
+		$list_illustrators = $dbh->executeQuery("SELECT DISTINCT c.illustrator FROM card c WHERE c.illustrator != '' ORDER BY c.illustrator")->fetchAllAssociative();
 		$illustrators = array_map(function ($card) {
 			return $card["illustrator"];
 		}, $list_illustrators);
 
-		$allsets = $this->renderView('AppBundle:Default:allsets.html.twig', [
+		$allsets = $this->renderView('Default/allsets.html.twig', [
 			"data" => $this->get('cards_data')->allsetsdata(),
 		]);
 
-		$alloldsets = $this->renderView('AppBundle:Default:allsets.html.twig', [
+		$alloldsets = $this->renderView('Default/allsets.html.twig', [
 			"data" => $this->get('cards_data')->allsetsdata(true),
 		]);
 
-		return $this->render('AppBundle:Search:searchform.html.twig', array(
+		return $this->render('Search/searchform.html.twig', array(
 				"pagetitle" => "Card Search",
 				"pagedescription" => "Find all the cards of the game, easily searchable.",
 				"packs" => $packs,
@@ -156,16 +155,16 @@ class SearchController extends Controller
 
 	public function zoomAction($card_code, Request $request)
 	{
-		$card = $this->getDoctrine()->getRepository('AppBundle:Card')->findOneBy(array("code" => $card_code));
+		$card = $this->getDoctrine()->getRepository(\App\Entity\Card::class)->findOneBy(array("code" => $card_code));
 		if(!$card) throw $this->createNotFoundException('Sorry, this card is not in the database (yet?)');
 
-		$game_name = $this->container->getParameter('game_name');
-		$publisher_name = $this->container->getParameter('publisher_name');
+		$game_name = $this->getParameter('game_name');
+		$publisher_name = $this->getParameter('publisher_name');
 
 		$meta = $card->getName().", a ".$card->getFaction()->getName()." ".$card->getType()->getName()." card for $game_name from the set ".$card->getPack()->getName()." published by $publisher_name.";
 
 		return $this->forward(
-			'AppBundle:Search:display',
+			'App\Controller\SearchController::displayAction',
 			array(
 			    '_route' => $request->attributes->get('_route'),
 			    '_route_params' => $request->attributes->get('_route_params'),
@@ -180,7 +179,7 @@ class SearchController extends Controller
 
 	public function listAction($pack_code, $view, $decks, $sort, $page, Request $request)
 	{
-		$pack = $this->getDoctrine()->getRepository('AppBundle:Pack')->findOneBy(array("code" => $pack_code));
+		$pack = $this->getDoctrine()->getRepository(\App\Entity\Pack::class)->findOneBy(array("code" => $pack_code));
 		if(!$pack) {
 			throw $this->createNotFoundException('This pack does not exist');
 		}
@@ -190,8 +189,8 @@ class SearchController extends Controller
 			$show_spoilers = true;
 		}
 
-		$game_name = $this->container->getParameter('game_name');
-		$publisher_name = $this->container->getParameter('publisher_name');
+		$game_name = $this->getParameter('game_name');
+		$publisher_name = $this->getParameter('publisher_name');
 
 		$meta = $pack->getName().", a set of cards for $game_name"
 				.($pack->getDateRelease() ? " published on ".$pack->getDateRelease()->format('Y/m/d') : "")
@@ -200,7 +199,7 @@ class SearchController extends Controller
 		$key = array_search('pack', SearchController::$searchKeys);
 
 		return $this->forward(
-			'AppBundle:Search:display',
+			'App\Controller\SearchController::displayAction',
 			array(
 			    '_route' => $request->attributes->get('_route'),
 			    '_route_params' => $request->attributes->get('_route_params'),
@@ -218,18 +217,18 @@ class SearchController extends Controller
 
 	public function cycleAction($cycle_code, $view, $decks, $sort, $page, Request $request)
 	{
-		$cycle = $this->getDoctrine()->getRepository('AppBundle:Cycle')->findOneBy(array("code" => $cycle_code));
+		$cycle = $this->getDoctrine()->getRepository(\App\Entity\Cycle::class)->findOneBy(array("code" => $cycle_code));
 		if(!$cycle) throw $this->createNotFoundException('This cycle does not exist');
 
-		$game_name = $this->container->getParameter('game_name');
-		$publisher_name = $this->container->getParameter('publisher_name');
+		$game_name = $this->getParameter('game_name');
+		$publisher_name = $this->getParameter('publisher_name');
 
 		$meta = $cycle->getName().", a cycle of datapack for $game_name published by $publisher_name.";
 
 		$key = array_search('cycle', SearchController::$searchKeys);
 
 		return $this->forward(
-			'AppBundle:Search:display',
+			'App\Controller\SearchController::displayAction',
 			array(
 				'_route' => $request->attributes->get('_route'),
 				'_route_params' => $request->attributes->get('_route_params'),
@@ -256,7 +255,7 @@ class SearchController extends Controller
 		$decks = $request->query->get('decks') ?: 'all';
 
 		$operators = array(":","!","<",">");
-		$factions = $this->getDoctrine()->getRepository('AppBundle:Faction')->findAll();
+		$factions = $this->getDoctrine()->getRepository(\App\Entity\Faction::class)->findAll();
 
 		$params = [];
 		if($request->query->get('q') != "") {
@@ -318,7 +317,7 @@ class SearchController extends Controller
 		    }
 		    if($conditions[0][0] == array_search('cycle', SearchController::$searchKeys)) {
 		        $cycle_position = $conditions[0][2];
-		        $cycle = $this->getDoctrine()->getRepository('AppBundle:Cycle')->findOneBy(array('position' => $cycle_position));
+		        $cycle = $this->getDoctrine()->getRepository(\App\Entity\Cycle::class)->findOneBy(array('position' => $cycle_position));
 		        if($cycle) {
 		            $url = $this->get('router')->generate('cards_cycle', array('cycle_code' => $cycle->getCode(), 'view' => $view, 'decks' => $decks, 'sort' => $sort, 'page' => $page));
 		            return $this->redirect($url);
@@ -327,7 +326,7 @@ class SearchController extends Controller
 		}
 
 		$response = $this->forward(
-			'AppBundle:Search:display',
+			'App\Controller\SearchController::displayAction',
 			array(
 				'q' => $q,
 				'view' => $view,
@@ -341,11 +340,11 @@ class SearchController extends Controller
 		return $response;
 	}
 
-	public function displayAction($q, $view="card", $decks="all", $sort, $page=1, $pagetitle="", $meta="", Request $request)
+	public function displayAction(Request $request, $q, $sort, $view="card", $decks="all", $page=1, $pagetitle="", $meta="")
 	{
 		$response = new Response();
 		$response->setPublic();
-		$response->setMaxAge($this->container->getParameter('cache_expiration'));
+		$response->setMaxAge($this->getParameter('cache_expiration'));
 
 		static $availability = [];
 
@@ -403,11 +402,11 @@ class SearchController extends Controller
 			if($pagetitle == "") {
         		if(count($conditions) == 1 && count($conditions[0]) == 3 && $conditions[0][1] == ":") {
         			if($conditions[0][0] == "e") {
-        				$pack = $this->getDoctrine()->getRepository('AppBundle:Pack')->findOneBy(array("code" => $conditions[0][2]));
+        				$pack = $this->getDoctrine()->getRepository(\App\Entity\Pack::class)->findOneBy(array("code" => $conditions[0][2]));
         				if($pack) $pagetitle = $pack->getName();
         			}
         			if($conditions[0][0] == "c") {
-        				$cycle = $this->getDoctrine()->getRepository('AppBundle:Cycle')->findOneBy(array("code" => $conditions[0][2]));
+        				$cycle = $this->getDoctrine()->getRepository(\App\Entity\Cycle::class)->findOneBy(array("code" => $conditions[0][2]));
         				if($cycle) $pagetitle = $cycle->getName();
         			}
         		}
@@ -483,7 +482,7 @@ class SearchController extends Controller
 			}
 		}
 
-		$searchbar = $this->renderView('AppBundle:Search:searchbar.html.twig', array(
+		$searchbar = $this->renderView('Search/searchbar.html.twig', array(
 			"q" => $q,
 			"view" => $view,
 			"decks" => $decks,
@@ -496,7 +495,7 @@ class SearchController extends Controller
 		}
 
 		$taboos = [];
-		$taboo = $this->getDoctrine()->getRepository('AppBundle:Taboo')->findBy(array('active'=>1),array('id'=>'DESC'),1,0);
+		$taboo = $this->getDoctrine()->getRepository(\App\Entity\Taboo::class)->findBy(array('active'=>1),array('id'=>'DESC'),1,0);
 		if ($taboo && $taboo[0]) {
 			$taboo_cards = json_decode($taboo[0]->getCards(), true);
 			foreach($taboo_cards as $card) {
@@ -510,7 +509,7 @@ class SearchController extends Controller
 		}
 
 		// attention si $s="short", $cards est un tableau à 2 niveaux au lieu de 1 seul
-		return $this->render('AppBundle:Search:display-'.$view.'.html.twig', array(
+		return $this->render('App\Entity\Search:display-'.$view.'.html.twig', array(
 			"view" => $view,
 			"decks" => $decks,
 			"sort" => $sort,
@@ -529,9 +528,9 @@ class SearchController extends Controller
 
 	public function setnavigation($card, $q, $view, $sort, $encounter)
 	{
-	    $prev = $this->getDoctrine()->getRepository('AppBundle:Card')->findPreviousCard($card);
-	    $next = $this->getDoctrine()->getRepository('AppBundle:Card')->findNextCard($card);
-	    return $this->renderView('AppBundle:Search:setnavigation.html.twig', array(
+	    $prev = $this->getDoctrine()->getRepository(\App\Entity\Card::class)->findPreviousCard($card);
+	    $next = $this->getDoctrine()->getRepository(\App\Entity\Card::class)->findNextCard($card);
+	    return $this->renderView('Search/setnavigation.html.twig', array(
 	            "prevtitle" => $prev ? ($prev->getName() . ($prev->getSubname() && $prev->getType()->getCode() == "treachery" ? (' (' . $prev->getSubname() . ')') : '')) : "",
 	            "prevhref" => $prev ? $this->get('router')->generate('cards_zoom', array('card_code' => $prev->getCode())) : "",
 	            "nexttitle" => $next ? ($next->getName() . ($next->getSubname() && $next->getType()->getCode() == "treachery" ? (' (' . $next->getSubname() . ')') : '')) : "",
@@ -541,9 +540,9 @@ class SearchController extends Controller
 	    ));
 	}
 
-	public function paginationItem($q = null, $v, $s, $e, $ps, $pi, $total)
+	public function paginationItem($q, $v, $s, $e, $ps, $pi, $total)
 	{
-		return $this->renderView('AppBundle:Search:paginationitem.html.twig', array(
+		return $this->renderView('Search/paginationitem.html.twig', array(
 			"href" => $q == null ? "" : $this->get('router')->generate('cards_find', array('q' => $q, 'view' => $v, 'sort' => $s, 'decks' => $e, 'page' => $pi)),
 			"ps" => $ps,
 			"pi" => $pi,
@@ -583,7 +582,7 @@ class SearchController extends Controller
 			$last = $this->paginationItem($q, $view, $sort, $encounter, $pagesize, $pagecount, $total);
 		}
 
-		return $this->renderView('AppBundle:Search:pagination.html.twig', array(
+		return $this->renderView('Search/pagination.html.twig', array(
 			"first" => $first,
 			"prev" => $prev,
 			"current" => $current,

@@ -1,12 +1,11 @@
 <?php
 
-namespace AppBundle\Controller;
+namespace App\Controller;
 
-use Symfony\Bundle\FrameworkBundle\Controller\Controller;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Request;
 
-class UserController extends Controller
+class UserController extends BaseController
 {
 
     /*
@@ -16,17 +15,17 @@ class UserController extends Controller
     {
         $response = new Response();
         $response->setPublic();
-        $response->setMaxAge($this->container->getParameter('cache_expiration'));
+        $response->setMaxAge($this->getParameter('cache_expiration'));
 
         /* @var $em \Doctrine\ORM\EntityManager */
         $em = $this->getDoctrine()->getManager();
 
-        /* @var $user \AppBundle\Entity\User */
-        $user = $em->getRepository('AppBundle:User')->find($user_id);
+        /* @var $user \App\Entity\User */
+        $user = $em->getRepository(\App\Entity\User::class)->find($user_id);
         if (! $user)
             throw new NotFoundHttpException("No such user.");
 
-        return $this->render('AppBundle:User:profile_public.html.twig', array(
+        return $this->render('User/profile_public.html.twig', array(
                 'user'=> $user
         ));
     }
@@ -35,9 +34,9 @@ class UserController extends Controller
     {
     	$user = $this->getUser();
 
-    	$factions = $this->getDoctrine()->getRepository('AppBundle:Faction')->findAll();
+    	$factions = $this->getDoctrine()->getRepository(\App\Entity\Faction::class)->findAll();
 
-    	return $this->render('AppBundle:User:profile_edit.html.twig', array(
+    	return $this->render('User/profile_edit.html.twig', array(
     			'user'=> $user,
                 'factions' => $factions
         ));
@@ -45,14 +44,14 @@ class UserController extends Controller
 
     public function saveProfileAction(Request $request)
     {
-    	/* @var $user \AppBundle\Entity\User */
+    	/* @var $user \App\Entity\User */
     	$user = $this->getUser();
     	$request = $request;
     	$em = $this->getDoctrine()->getManager();
 
-    	$username = filter_var($request->get('username'), FILTER_SANITIZE_STRING);
+    	$username = \App\Util\LegacyFilter::sanitizeString($request->get('username'));
     	if($username !== $user->getUsername()) {
-    	    $user_existing = $em->getRepository('AppBundle:User')->findOneBy(array('username' => $username));
+    	    $user_existing = $em->getRepository(\App\Entity\User::class)->findOneBy(array('username' => $username));
 
     	    if($user_existing) {
 
@@ -66,13 +65,13 @@ class UserController extends Controller
     	    $user->setUsername($username);
     	}
 
-    	$email = filter_var($request->get('email'), FILTER_SANITIZE_STRING);
+    	$email = \App\Util\LegacyFilter::sanitizeString($request->get('email'));
     	if($email !== $user->getEmail()) {
     	    $user->setEmail($email);
     	}
 
-    	$resume = filter_var($request->get('resume'), FILTER_SANITIZE_STRING);
-    	$faction_code = filter_var($request->get('user_faction_code'), FILTER_SANITIZE_STRING);
+    	$resume = \App\Util\LegacyFilter::sanitizeString($request->get('resume'));
+    	$faction_code = \App\Util\LegacyFilter::sanitizeString($request->get('user_faction_code'));
     	$notifAuthor = $request->get('notif_author') ? TRUE : FALSE;
     	$notifCommenter = $request->get('notif_commenter') ? TRUE : FALSE;
     	$notifMention = $request->get('notif_mention') ? TRUE : FALSE;
@@ -105,7 +104,7 @@ class UserController extends Controller
 
         $content = null;
 
-        $securityContext = $this->container->get('security.authorization_checker');
+        $securityContext = $this->get('security.authorization_checker');
         if ($securityContext->isGranted('IS_AUTHENTICATED_REMEMBERED'))
         {
         	$user = $this->getUser();
@@ -127,8 +126,8 @@ class UserController extends Controller
             if(isset($decklist_id)) {
               /* @var $em \Doctrine\ORM\EntityManager */
               $em = $this->getDoctrine()->getManager();
-              /* @var $decklist \AppBundle\Entity\Decklist */
-              $decklist = $em->getRepository('AppBundle:Decklist')->find($decklist_id);
+              /* @var $decklist \App\Entity\Decklist */
+              $decklist = $em->getRepository(\App\Entity\Decklist::class)->find($decklist_id);
 
 							if ($decklist) {
 			    				$decklist_id = $decklist->getId();
@@ -140,14 +139,14 @@ class UserController extends Controller
 			        				from decklist d
 			        				join vote v on v.decklist_id=d.id
 			        				where v.user_id=?
-			        				and d.id=?", array($user_id, $decklist_id))->fetch(\PDO::FETCH_NUM)[0];
+			        				and d.id=?", array($user_id, $decklist_id))->fetchOne();
 
 			    			    $content['is_favorite'] = (boolean) $dbh->executeQuery("SELECT
 			        				count(*)
 			        				from decklist d
 			        				join favorite f on f.decklist_id=d.id
 			        				where f.user_id=?
-			        				and d.id=?", array($user_id, $decklist_id))->fetch(\PDO::FETCH_NUM)[0];
+			        				and d.id=?", array($user_id, $decklist_id))->fetchOne();
 
 			    			    $content['is_author'] = ($user_id == $decklist->getUser()->getId());
 
@@ -158,15 +157,15 @@ class UserController extends Controller
             if(isset($card_id)) {
                 /* @var $em \Doctrine\ORM\EntityManager */
                 $em = $this->getDoctrine()->getManager();
-                /* @var $card \AppBundle\Entity\Card */
-                $card = $em->getRepository('AppBundle:Card')->find($card_id);
+                /* @var $card \App\Entity\Card */
+                $card = $em->getRepository(\App\Entity\Card::class)->find($card_id);
 
                 if($card) {
                 		if ($user->getFaq()){
                 			$content['can_faq'] = true;
                 		}
                     $reviews = $card->getReviews();
-                    /* @var $review \AppBundle\Entity\Review */
+                    /* @var $review \App\Entity\Review */
                     foreach($reviews as $review) {
                     		if ($review->getFaq()){
                     			// if the user has faq access set the faq id
@@ -209,7 +208,7 @@ class UserController extends Controller
     		throw new NotFoundHttpException("Cannot find user from username [$username]");
     	}
     	if(!$user->getConfirmationToken()) {
-    		return $this->render('AppBundle:User:remind-no-token.html.twig');
+    		return $this->render('User/remind-no-token.html.twig');
     	}
 
     	$this->get('fos_user.mailer')->sendConfirmationEmailMessage($user);

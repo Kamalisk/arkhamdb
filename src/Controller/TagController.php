@@ -1,11 +1,10 @@
 <?php
-namespace AppBundle\Controller;
-use Symfony\Bundle\FrameworkBundle\Controller\Controller;
+namespace App\Controller;
 use Symfony\Component\HttpFoundation\Request;
-use AppBundle\Entity\Deck;
+use App\Entity\Deck;
 use Symfony\Component\HttpFoundation\Response;
 
-class TagController extends Controller
+class TagController extends BaseController
 {
     
     public function addAction(Request $request)
@@ -21,7 +20,7 @@ class TagController extends Controller
         foreach($list_id as $id)
         {
             /* @var $deck Deck */
-            $deck = $em->getRepository('AppBundle:Deck')->find($id);
+            $deck = $em->getRepository(\App\Entity\Deck::class)->find($id);
             if(!$deck) continue;
             if ($this->getUser()->getId() != $deck->getUser()->getId()) continue;
             $tags = array_unique(array_values(array_merge(preg_split('/\s+/', $deck->getTags()), $list_tag)));
@@ -46,7 +45,7 @@ class TagController extends Controller
         foreach($list_id as $id)
         {
             /* @var $deck Deck */
-            $deck = $em->getRepository('AppBundle:Deck')->find($id);
+            $deck = $em->getRepository(\App\Entity\Deck::class)->find($id);
             if(!$deck) continue;
             if ($this->getUser()->getId() != $deck->getUser()->getId()) continue;
             $tags = array_values(array_diff(preg_split('/\s+/', $deck->getTags()), $list_tag));
@@ -70,7 +69,7 @@ class TagController extends Controller
         foreach($list_id as $id)
         {
             /* @var $deck Deck */
-            $deck = $em->getRepository('AppBundle:Deck')->find($id);
+            $deck = $em->getRepository(\App\Entity\Deck::class)->find($id);
             if(!$deck) continue;
             if ($this->getUser()->getId() != $deck->getUser()->getId()) continue;
             $response['tags'][$deck->getId()] = [];

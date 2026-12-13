@@ -1,16 +1,14 @@
 <?php
 
-namespace AppBundle\Controller;
+namespace App\Controller;
 
-use Symfony\Bundle\FrameworkBundle\Controller\Controller;
 use Symfony\Component\HttpFoundation\Response;
-use AppBundle\Entity\Decklist;
+use App\Entity\Decklist;
 use Symfony\Component\HttpFoundation\Request;
 use Doctrine\Common\Collections\Criteria;
-use Nelmio\ApiDocBundle\Annotation\ApiDoc;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
-class ApiController extends Controller
+class ApiController extends BaseController
 {
 
 	/**
@@ -32,7 +30,7 @@ class ApiController extends Controller
 
 		$response = new Response();
 		$response->setPublic();
-		$response->setMaxAge($this->container->getParameter('cache_expiration'));
+		$response->setMaxAge($this->getParameter('cache_expiration'));
 		$response->headers->add(array(
             'Access-Control-Allow-Origin' => '*',
             'Content-Language' => $locale
@@ -40,12 +38,12 @@ class ApiController extends Controller
 
 		$jsonp = $request->query->get('jsonp');
 
-		$list_packs = $this->getDoctrine()->getRepository('AppBundle:Pack')->findAll();
+		$list_packs = $this->getDoctrine()->getRepository(\App\Entity\Pack::class)->findAll();
 
 		// check the last-modified-since header
 
 		$lastModified = NULL;
-		/* @var $pack \AppBundle\Entity\Pack */
+		/* @var $pack \App\Entity\Pack */
 		foreach($list_packs as $pack) {
 			if(!$lastModified || $lastModified < $pack->getDateUpdate()) {
 				$lastModified = $pack->getDateUpdate();
@@ -59,7 +57,7 @@ class ApiController extends Controller
 		// build the response
 
 		$packs = array();
-		/* @var $pack \AppBundle\Entity\Pack */
+		/* @var $pack \App\Entity\Pack */
 		foreach($list_packs as $pack) {
 			$real = count($pack->getCards());
 			$max = $pack->getSize();
@@ -125,20 +123,20 @@ class ApiController extends Controller
 
 		$response = new Response();
 		$response->setPublic();
-		$response->setMaxAge($this->container->getParameter('cache_expiration'));
+		$response->setMaxAge($this->getParameter('cache_expiration'));
 		$response->headers->add(array(
 			'Access-Control-Allow-Origin' => '*',
 			'Content-Language' => $locale
 		));
 		$jsonp = $request->query->get('jsonp');
 
-		//$card = $this->getDoctrine()->getRepository('AppBundle:Card')->findOneBy(array("code" => $card_code));
-		$card = $this->getDoctrine()->getRepository('AppBundle:Card')->findByCode($card_code);
+		//$card = $this->getDoctrine()->getRepository(\App\Entity\Card::class)->findOneBy(array("code" => $card_code));
+		$card = $this->getDoctrine()->getRepository(\App\Entity\Card::class)->findByCode($card_code);
 
 		// check the last-modified-since header
 
 		$lastModified = NULL;
-		/* @var $card \AppBundle\Entity\Card */
+		/* @var $card \App\Entity\Card */
 		if(!$lastModified || $lastModified < $card->getDateUpdate()) {
 			$lastModified = $card->getDateUpdate();
 		}
@@ -147,7 +145,7 @@ class ApiController extends Controller
 			return $response;
 		}
 
-		/* @var $card \AppBundle\Entity\Card */
+		/* @var $card \App\Entity\Card */
 		$card = $this->get('cards_data')->getCardInfo($card, true, "en");
 
 		$content = json_encode($card);
@@ -197,17 +195,17 @@ class ApiController extends Controller
 
 		$response = new Response();
 		$response->setPublic();
-		$response->setMaxAge($this->container->getParameter('cache_expiration'));
+		$response->setMaxAge($this->getParameter('cache_expiration'));
 		$response->headers->add(array('Access-Control-Allow-Origin' => '*'));
 
 		$jsonp = $request->query->get('jsonp');
 
-		$card = $this->getDoctrine()->getRepository('AppBundle:Card')->findOneBy(array("code" => $card_code));
+		$card = $this->getDoctrine()->getRepository(\App\Entity\Card::class)->findOneBy(array("code" => $card_code));
 		$faqs = $this->get('cards_data')->get_faqs($card);
 		// check the last-modified-since header
 
 		$lastModified = NULL;
-		/* @var $card \AppBundle\Entity\Card */
+		/* @var $card \App\Entity\Card */
 		if(!$lastModified || $lastModified < $card->getDateUpdate()) {
 			$lastModified = $card->getDateUpdate();
 		}
@@ -250,7 +248,7 @@ class ApiController extends Controller
 
 		$response = new Response();
 		$response->setPublic();
-		$response->setMaxAge($this->container->getParameter('cache_expiration'));
+		$response->setMaxAge($this->getParameter('cache_expiration'));
 		$response->headers->add(array(
             'Access-Control-Allow-Origin' => '*',
             'Content-Language' => $locale
@@ -258,7 +256,7 @@ class ApiController extends Controller
 
 		$jsonp = $request->query->get('jsonp');
 
-		$list_factions = $this->getDoctrine()->getRepository('AppBundle:Faction')->findAll();
+		$list_factions = $this->getDoctrine()->getRepository(\App\Entity\Faction::class)->findAll();
 
 		// check the last-modified-since header
 
@@ -272,7 +270,7 @@ class ApiController extends Controller
 		// build the response
 
 		$factions = array();
-		/* @var $card \AppBundle\Entity\Card */
+		/* @var $card \App\Entity\Card */
 		foreach($list_factions as $faction) {
 			$factions[] = $faction->serialize();
 		}
@@ -310,7 +308,7 @@ class ApiController extends Controller
 
 		$response = new Response();
 		$response->setPublic();
-		$response->setMaxAge($this->container->getParameter('cache_expiration'));
+		$response->setMaxAge($this->getParameter('cache_expiration'));
 		$response->headers->add(array(
         'Access-Control-Allow-Origin' => '*',
         'Content-Language' => $locale
@@ -318,12 +316,12 @@ class ApiController extends Controller
 
 		$jsonp = $request->query->get('jsonp');
 
-		$list_taboos = $this->getDoctrine()->getRepository('AppBundle:Taboo')->findBy([], ['id' => 'DESC']);
+		$list_taboos = $this->getDoctrine()->getRepository(\App\Entity\Taboo::class)->findBy([], ['id' => 'DESC']);
 
 		// check the last-modified-since header
 
 		$lastModified = NULL;
-		/* @var $card \AppBundle\Entity\Card */
+		/* @var $card \App\Entity\Card */
 		foreach($list_taboos as $taboo) {
 			if(!$lastModified || $lastModified < $taboo->getDateUpdate()) {
 				$lastModified = $taboo->getDateUpdate();
@@ -370,7 +368,7 @@ class ApiController extends Controller
 
 		$response = new Response();
 		$response->setPublic();
-		$response->setMaxAge($this->container->getParameter('cache_expiration'));
+		$response->setMaxAge($this->getParameter('cache_expiration'));
 		$response->headers->add(array(
             'Access-Control-Allow-Origin' => '*',
             'Content-Language' => $locale
@@ -386,7 +384,7 @@ class ApiController extends Controller
 		}
 		$file .= $locale.".json";
 
-		$webdir = $this->container->get('kernel')->getRootDir() . "/../web";
+		$webdir = $this->getParameter('app.public_dir');
 		$file = $webdir."/".$file;
 
 		// Unique cache keys for this specific JSON file
@@ -478,7 +476,7 @@ class ApiController extends Controller
 	{
 		$response = new Response();
 		$response->setPublic();
-		$response->setMaxAge($this->container->getParameter('cache_expiration'));
+		$response->setMaxAge($this->getParameter('cache_expiration'));
 		$response->headers->add(array('Access-Control-Allow-Origin' => '*'));
 
 		$jsonp = $request->query->get('jsonp');
@@ -489,7 +487,7 @@ class ApiController extends Controller
 			return $response;
 		}
 
-		$pack = $this->getDoctrine()->getRepository('AppBundle:Pack')->findOneBy(array('code' => $pack_code));
+		$pack = $this->getDoctrine()->getRepository(\App\Entity\Pack::class)->findOneBy(array('code' => $pack_code));
 		if(!$pack) die();
 
 		$conditions = $this->get('cards_data')->syntax("e:$pack_code");
@@ -559,7 +557,7 @@ class ApiController extends Controller
 	{
 		$response = new Response();
 		$response->setPublic();
-		$response->setMaxAge($this->container->getParameter('cache_expiration'));
+		$response->setMaxAge($this->getParameter('cache_expiration'));
 		$response->headers->add(array('Access-Control-Allow-Origin' => '*'));
 
 		$jsonp = $request->query->get('jsonp');
@@ -570,8 +568,8 @@ class ApiController extends Controller
 			return $response;
 		}
 
-		/* @var $decklist \AppBundle\Entity\Decklist */
-		$decklist = $this->getDoctrine()->getRepository('AppBundle:Decklist')->find($decklist_id);
+		/* @var $decklist \App\Entity\Decklist */
+		$decklist = $this->getDoctrine()->getRepository(\App\Entity\Decklist::class)->find($decklist_id);
 		if(!$decklist) die();
 
 		$response->setLastModified($decklist->getDateUpdate());
@@ -624,7 +622,7 @@ class ApiController extends Controller
 	{
 		$response = new Response();
 		$response->setPublic();
-		$response->setMaxAge($this->container->getParameter('cache_expiration'));
+		$response->setMaxAge($this->getParameter('cache_expiration'));
 		$response->headers->add(array('Access-Control-Allow-Origin' => '*'));
 
 		$jsonp = $request->query->get('jsonp');
@@ -646,7 +644,7 @@ class ApiController extends Controller
 		$criteria->andWhere($expr->lt('dateCreation', $end));
 
 		/* @var $decklists \Doctrine\Common\Collections\ArrayCollection */
-		$decklists = $this->getDoctrine()->getRepository('AppBundle:Decklist')->matching($criteria);
+		$decklists = $this->getDoctrine()->getRepository(\App\Entity\Decklist::class)->matching($criteria);
 		if(!$decklists) die();
 
 		$dateUpdates = $decklists->map(function ($decklist) {
@@ -705,11 +703,11 @@ class ApiController extends Controller
 		$response = new Response();
 		$response->headers->add(array('Access-Control-Allow-Origin' => '*'));
 
-		/* @var $deck \AppBundle\Entity\Deck */
-		$deck = $this->getDoctrine()->getRepository('AppBundle:Deck')->find($deck_id);
+		/* @var $deck \App\Entity\Deck */
+		$deck = $this->getDoctrine()->getRepository(\App\Entity\Deck::class)->find($deck_id);
 		// if we have no deck, check deck uuid
 		if (!$deck) {
-			$deck = $this->getDoctrine()->getRepository('AppBundle:Deck')->findOneBy(["uuid"=> $deck_id]);
+			$deck = $this->getDoctrine()->getRepository(\App\Entity\Deck::class)->findOneBy(["uuid"=> $deck_id]);
 		}
 		if(!$deck || !$deck->getUser() || (!$deck->getUser()->getIsShareDecks() && !$deck->getShared()) ) {
 			throw $this->createAccessDeniedException("Access denied to this object.");
