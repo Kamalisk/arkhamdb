@@ -1,24 +1,31 @@
 <?php
 
-namespace AppBundle\Model;
+namespace App\Model;
 
-use Doctrine\ORM\EntityManager;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\Routing\Router;
+use Symfony\Component\Routing\RouterInterface;
 use Psr\Log\LoggerInterface;
-use AppBundle\Entity\User;
-use AppBundle\Entity\Pack;
+use App\Entity\User;
+use App\Entity\Pack;
 use Doctrine\ORM\Query;
 use Doctrine\ORM\Tools\Pagination\Paginator;
-use AppBundle\Entity\Faction;
-use AppBundle\Entity\Card;
+use App\Entity\Faction;
+use App\Entity\Card;
 use Doctrine\Common\Collections\ArrayCollection;
 
 /**
  * The job of this class is to find and return decks
  */
+// a new instance per use, as in the 3.4 config (shared: false)
+#[\Symfony\Component\DependencyInjection\Attribute\Autoconfigure(shared: false)]
 class DeckManager
 {
+	protected $doctrine;
+	protected $request_stack;
+	protected $router;
+	protected $logger;
+
 	protected $faction;
 	protected $page = 1;
 	protected $start = 0;
@@ -27,7 +34,7 @@ class DeckManager
 	protected $user = false;
 	protected $popularityString = '(1+d.nbVotes)/(1 + POWER(DATE_DIFF(CURRENT_TIMESTAMP(), d.dateCreation), 1) )';
 
-	public function __construct(EntityManager $doctrine, RequestStack $request_stack, Router $router, LoggerInterface $logger)
+	public function __construct(EntityManagerInterface $doctrine, RequestStack $request_stack, RouterInterface $router, LoggerInterface $logger)
 	{
 		$this->doctrine = $doctrine;
 		$this->request_stack = $request_stack;
@@ -35,7 +42,7 @@ class DeckManager
 		$this->logger = $logger;
 	}
 
-	public function setFaction(Faction $faction = null)
+	public function setFaction(?Faction $faction = null)
 	{
 		$this->faction = $faction;
 	}
@@ -68,7 +75,7 @@ class DeckManager
 	{
 		$qb = $this->doctrine->createQueryBuilder();
 		$qb->select('d');
-		$qb->from('AppBundle:Deck', 'd');
+		$qb->from('App\Entity\Deck', 'd');
 		//$qb->addSelect('JSON_EXTRACT(d.meta, "aspect") as meta');
 		$qb->setFirstResult($this->start);
 		$qb->setMaxResults($this->limit);
@@ -101,7 +108,7 @@ class DeckManager
 	public function getAllTags(){
 		$qb = $this->doctrine->createQueryBuilder();
 		$qb->select('d.tags');
-		$qb->from('AppBundle:Deck', 'd');
+		$qb->from('App\Entity\Deck', 'd');
 		if ($this->user) {
 			$qb->andWhere('d.user = :user');
 			$qb->setParameter('user', $this->user);
@@ -124,29 +131,29 @@ class DeckManager
 		}
 		$request = $this->request_stack->getCurrentRequest();
 
-		$cards_code = $request->query->get('cards');
+		$cards_code = ($request->query->all()['cards'] ?? null);
 		if(!is_array($cards_code)) {
 			$cards_code = [];
 		}
 
 		$aspect = false;
-		$aspect_code = filter_var($request->query->get('aspect'), FILTER_SANITIZE_STRING);
+		$aspect_code = \App\Util\LegacyFilter::sanitizeString($request->query->get('aspect'));
 		if($aspect_code) {
-			$aspect = $this->doctrine->getRepository('AppBundle:Faction')->findOneBy(['code' => $aspect_code]);
+			$aspect = $this->doctrine->getRepository(\App\Entity\Faction::class)->findOneBy(['code' => $aspect_code]);
 		}
 
 		$investigator = false;
-		$investigator_code = filter_var($request->query->get('investigator'), FILTER_SANITIZE_STRING);
+		$investigator_code = \App\Util\LegacyFilter::sanitizeString($request->query->get('investigator'));
 		if($investigator_code) {
-			$investigator = $this->doctrine->getRepository('AppBundle:Card')->findOneBy(['code' => $investigator_code]);
+			$investigator = $this->doctrine->getRepository(\App\Entity\Card::class)->findOneBy(['code' => $investigator_code]);
 		}
 
-		$deck_name = filter_var($request->query->get('name'), FILTER_SANITIZE_STRING);
+		$deck_name = \App\Util\LegacyFilter::sanitizeString($request->query->get('name'));
 
 		$sort = $request->query->get('sort');
-		$packs = $request->query->get('packs');
+		$packs = ($request->query->all()['packs'] ?? null);
 
-		$collection = filter_var($request->query->get('collection'), FILTER_SANITIZE_STRING);
+		$collection = \App\Util\LegacyFilter::sanitizeString($request->query->get('collection'));
 		if (!$packs && $collection && $user) {
 			// figure out users collection and assign the packs here!
 			$owned_packs = $user->getOwnedPacks();
@@ -186,7 +193,7 @@ class DeckManager
 			}
 		}
 
-		$tag = filter_var($request->query->get('tag'), FILTER_SANITIZE_STRING);
+		$tag = \App\Util\LegacyFilter::sanitizeString($request->query->get('tag'));
 		if($tag) {
 			$qb->andWhere("d.tags like :tags");
 			$qb->setParameter("tags", '%'.$tag.'%');
@@ -199,8 +206,8 @@ class DeckManager
 		if(!empty($cards_code) || !empty($packs)) {
 			if (!empty($cards_code) ) {
 				foreach ($cards_code as $i => $card_code) {
-					/* @var $card \AppBundle\Entity\Card */
-					$card = $this->doctrine->getRepository('AppBundle:Card')->findOneBy(array('code' => $card_code));
+					/* @var $card \App\Entity\Card */
+					$card = $this->doctrine->getRepository(\App\Entity\Card::class)->findOneBy(array('code' => $card_code));
 					if ($card->getType()->getCode() == "hero"){
 						$qb->innerJoin('d.character', "s$i");
 						$qb->andWhere("s$i.code = :card$i");
@@ -235,8 +242,8 @@ class DeckManager
 			if (!empty($packs)) {
 				$sub = $this->doctrine->createQueryBuilder();
 				$sub->select("c");
-				$sub->from("AppBundle:Card","c");
-				$sub->innerJoin('AppBundle:Decklistslot', 's', 'WITH', 's.card = c');
+				$sub->from("App\Entity\Card","c");
+				$sub->innerJoin('App\Entity\Decklistslot', 's', 'WITH', 's.card = c');
 				$sub->where('s.decklist = d');
 				$sub->andWhere($sub->expr()->notIn('c.pack', $packs));
 				$qb->andWhere($qb->expr()->not($qb->expr()->exists($sub->getDQL())));

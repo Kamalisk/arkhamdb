@@ -1,27 +1,34 @@
 <?php
 
 
-namespace AppBundle\Services;
+namespace App\Service;
 
 use Symfony\Component\HttpFoundation\RequestStack;
-use Doctrine\Bundle\DoctrineBundle\Registry;
-use Symfony\Bundle\FrameworkBundle\Routing\Router;
+use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Asset\Packages;
 // use Symfony\Bundle\FrameworkBundle\Templating\Helper\AssetsHelper;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use AppBundle\Helper\DeckValidationHelper;
+use App\Helper\DeckValidationHelper;
 
 /*
  *
  */
 class CardsData
 {
-	public function __construct(Registry $doctrine, RequestStack $request_stack, Router $router, Packages $assets_helper, DeckValidationHelper $deckValidationHelper, $rootDir) {
+	protected $doctrine;
+	protected $request_stack;
+	protected $router;
+	protected $assets_helper;
+	protected $publicDir;
+	protected $deckValidationHelper;
+
+	public function __construct(ManagerRegistry $doctrine, RequestStack $request_stack, RouterInterface $router, Packages $assets_helper, DeckValidationHelper $deckValidationHelper, #[\Symfony\Component\DependencyInjection\Attribute\Autowire('%app.public_dir%')] string $publicDir) {
 		$this->doctrine = $doctrine;
 		$this->request_stack = $request_stack;
 		$this->router = $router;
 		$this->assets_helper = $assets_helper;
-		$this->rootDir = $rootDir;
+		$this->publicDir = $publicDir;
 		$this->deckValidationHelper = $deckValidationHelper;
 	}
 
@@ -67,7 +74,7 @@ class CardsData
 			'[seal_d]' => '<span class="icon-seal_d" title="Seal D"></span>',
 			'[seal_e]' => '<span class="icon-seal_e" title="Seal E"></span>'
 		];
-		$text = preg_replace("/\[\[([^\]]+)\]\]/", '<b><i>${1}</i></b>', $text);
+		$text = preg_replace("/\[\[([^\]]+)\]\]/", '<b><i>{$1}</i></b>', $text);
 		return str_replace(array_keys($displayTextReplacements), array_values($displayTextReplacements), $text);
 	}
 
@@ -121,7 +128,7 @@ class CardsData
 
 	public function allsetsnocycledata()
 	{
-		$list_packs = $this->doctrine->getRepository('AppBundle:Pack')->findBy(array(), array("dateRelease" => "ASC", "position" => "ASC"));
+		$list_packs = $this->doctrine->getRepository(\App\Entity\Pack::class)->findBy(array(), array("dateRelease" => "ASC", "position" => "ASC"));
 		$packs = array();
 		foreach($list_packs as $pack) {
 			$real = count($pack->getCards());
@@ -141,7 +148,7 @@ class CardsData
 
 	public function allsetsdata($replaced = false)
 	{
-		$list_cycles = $this->doctrine->getRepository('AppBundle:Cycle')->findAll();
+		$list_cycles = $this->doctrine->getRepository(\App\Entity\Cycle::class)->findAll();
 		$cycles = array();
 		foreach($list_cycles as $cycle) {
 			$packs = array();
@@ -189,7 +196,7 @@ class CardsData
 
 	public function getPrimaryFactions()
 	{
-		$factions = $this->doctrine->getRepository('AppBundle:Faction')->findPrimaries();
+		$factions = $this->doctrine->getRepository(\App\Entity\Faction::class)->findPrimaries();
 		return $factions;
 	}
 
@@ -198,7 +205,7 @@ class CardsData
 		$i=0;
 
 		// construction de la requete sql
-		$repo = $this->doctrine->getRepository('AppBundle:Card');
+		$repo = $this->doctrine->getRepository(\App\Entity\Card::class);
 		$qb = $repo->createQueryBuilder('c');
 		$qb->select('c', 'p', 'y', 't', 'b', 'm', 'l', 'f', 'f2', 'f3')
 		    ->leftJoin('c.pack', 'p')
@@ -225,8 +232,8 @@ class CardsData
 		foreach($conditions as $condition)
 		{
 			$searchCode = array_shift($condition);
-			$searchName = \AppBundle\Controller\SearchController::$searchKeys[$searchCode];
-			$searchType = \AppBundle\Controller\SearchController::$searchTypes[$searchCode];
+			$searchName = \App\Controller\SearchController::$searchKeys[$searchCode];
+			$searchType = \App\Controller\SearchController::$searchTypes[$searchCode];
 			$operator = array_shift($condition);
 
 			switch($searchType)
@@ -234,7 +241,7 @@ class CardsData
 				case 'special':{
 					// for now this is just parsing the investigator special requirements and then making it a query magically somehow
 					$card_code = $condition[0];
-					$card = $this->doctrine->getRepository('AppBundle:Card')->findOneBy(array("code" => $card_code));
+					$card = $this->doctrine->getRepository(\App\Entity\Card::class)->findOneBy(array("code" => $card_code));
 					if ($card && $card->getDeckOptions()){
 						$where = [];
 						// parse the json options
@@ -370,7 +377,7 @@ class CardsData
 							foreach($condition as $arg) {
 								switch($operator) {
 									case ':':
-										$subQb = $this->doctrine->getRepository('AppBundle:Pack')->createQueryBuilder('subp');
+										$subQb = $this->doctrine->getRepository(\App\Entity\Pack::class)->createQueryBuilder('subp');
 										$subQb->select('subp.reprintPacks, subp.reprintType')->where('subp.code = ?1');
 										// just get the result now
 										$subQb->setParameter(1, $arg);
@@ -392,13 +399,13 @@ class CardsData
 									case '!': $or[] = "(p.code != ?$i)"; break;
 									case '<':
 										if(!isset($qb2)) {
-											$qb2 = $this->doctrine->getRepository('AppBundle:Pack')->createQueryBuilder('p2');
+											$qb2 = $this->doctrine->getRepository(\App\Entity\Pack::class)->createQueryBuilder('p2');
 											$or[] = $qb->expr()->lt('p.dateRelease', '(' . $qb2->select('p2.dateRelease')->where("p2.code = ?$i")->getDql() . ')');
 										}
 										break;
 									case '>':
 										if(!isset($qb3)) {
-											$qb3 = $this->doctrine->getRepository('AppBundle:Pack')->createQueryBuilder('p3');
+											$qb3 = $this->doctrine->getRepository(\App\Entity\Pack::class)->createQueryBuilder('p3');
 											$or[] = $qb->expr()->gt('p.dateRelease', '(' . $qb3->select('p3.dateRelease')->where("p3.code = ?$i")->getDql() . ')');
 										}
 										break;
@@ -578,14 +585,14 @@ class CardsData
 
 	/**
 	 *
-	 * @param \AppBundle\Entity\Card $card
+	 * @param \App\Entity\Card $card
 	 * @param string $api
 	 * @return multitype:multitype: string number mixed NULL unknown
 	 */
 	public function getCardInfo($card, $api = false, $bonded_cards = [], $locale = null)
 	{
     $cardinfo = [];
-    $metadata = $this->doctrine->getManager()->getClassMetadata('AppBundle:Card');
+    $metadata = $this->doctrine->getManager()->getClassMetadata('App\Entity\Card');
     $fieldNames = $metadata->getFieldNames();
     $associationMappings = $metadata->getAssociationMappings();
 
@@ -628,12 +635,12 @@ class CardsData
 		$cardinfo['url'] = str_replace("http://", "https://", $cardinfo['url']);
 
 		$imageurl = $this->assets_helper->getUrl('bundles/cards/'.$card->getCode().'.png');
-		$imagepath= $this->rootDir . '/../web' . preg_replace('/\?.*/', '', $imageurl);
+		$imagepath= $this->publicDir . preg_replace('/\?.*/', '', $imageurl);
 		if(file_exists($imagepath)) {
 			$cardinfo['imagesrc'] = $imageurl;
 		} else {
 			$imageurl = $this->assets_helper->getUrl('bundles/cards/'.$card->getCode().'.jpg');
-			$imagepath= $this->rootDir . '/../web' . preg_replace('/\?.*/', '', $imageurl);
+			$imagepath= $this->publicDir . preg_replace('/\?.*/', '', $imageurl);
 			if(file_exists($imagepath)) {
 				$cardinfo['imagesrc'] = $imageurl;
 			} else {
@@ -647,12 +654,12 @@ class CardsData
 
 		if(isset($cardinfo['double_sided']) && $cardinfo['double_sided']) {
 			$imageurl = $this->assets_helper->getUrl('bundles/cards/'.$card->getCode().'b.png');
-			$imagepath= $this->rootDir . '/../web' . preg_replace('/\?.*/', '', $imageurl);
+			$imagepath= $this->publicDir . preg_replace('/\?.*/', '', $imageurl);
 			if ( file_exists($imagepath)){
 				$cardinfo['backimagesrc'] = $imageurl;
 			}else {
 				$imageurl = $this->assets_helper->getUrl('bundles/cards/'.$card->getCode().'b.jpg');
-				$imagepath= $this->rootDir . '/../web' . preg_replace('/\?.*/', '', $imageurl);
+				$imagepath= $this->publicDir . preg_replace('/\?.*/', '', $imageurl);
 				if ( file_exists($imagepath)){
 					$cardinfo['backimagesrc'] = $imageurl;
 				}else {
@@ -742,12 +749,12 @@ class CardsData
 			$cardinfo['flavor'] = $this->replaceSymbols($cardinfo['flavor']);
 			if(isset($cardinfo['bonded_to']) && $cardinfo['bonded_count']) {
 				// fetch the bonded cards
-				$bonded_cards = $this->doctrine->getRepository('AppBundle:Card')->findBy(['realName' => $cardinfo['bonded_to']]);
+				$bonded_cards = $this->doctrine->getRepository(\App\Entity\Card::class)->findBy(['realName' => $cardinfo['bonded_to']]);
 				if ($bonded_cards && count($bonded_cards) > 0) {
 					$cardinfo['bonded_cards'] = $bonded_cards;
 				}
 			} else {
-				$bonded_cards = $this->doctrine->getRepository('AppBundle:Card')->findBy(['bondedTo' => $cardinfo['real_name']]);
+				$bonded_cards = $this->doctrine->getRepository(\App\Entity\Card::class)->findBy(['bondedTo' => $cardinfo['real_name']]);
 				if ($bonded_cards && count($bonded_cards) > 0) {
 					$cardinfo['bonded_cards'] = $bonded_cards;
 				}
@@ -857,7 +864,7 @@ class CardsData
 			$searchCode = $l[0];
 			$searchOp = $l[1];
 
-			if(in_array($searchOp, $numeric) && \AppBundle\Controller\SearchController::$searchTypes[$searchCode] !== 'integer')
+			if(in_array($searchOp, $numeric) && \App\Controller\SearchController::$searchTypes[$searchCode] !== 'integer')
 			{
 				// operator is numeric but searched property is not
 				unset($conditions[$i]);
@@ -886,7 +893,7 @@ class CardsData
 
     public function get_reviews($card)
     {
-        $reviews = $this->doctrine->getRepository('AppBundle:Review')->findBy(array('card' => $card, 'faq' => false, 'question' => false), array('nbVotes' => 'DESC'));
+        $reviews = $this->doctrine->getRepository(\App\Entity\Review::class)->findBy(array('card' => $card, 'faq' => false, 'question' => false), array('nbVotes' => 'DESC'));
 
         $response = $reviews;
 
@@ -895,7 +902,7 @@ class CardsData
 
     public function get_faqs($card)
     {
-        $reviews = $this->doctrine->getRepository('AppBundle:Review')->findBy(array('card' => $card, 'faq' => true), array('nbVotes' => 'DESC'));
+        $reviews = $this->doctrine->getRepository(\App\Entity\Review::class)->findBy(array('card' => $card, 'faq' => true), array('nbVotes' => 'DESC'));
 
         $response = $reviews;
 
@@ -904,7 +911,7 @@ class CardsData
 
     public function get_questions($card)
     {
-        $reviews = $this->doctrine->getRepository('AppBundle:Review')->findBy(array('card' => $card, 'question' => true), array('nbVotes' => 'DESC'));
+        $reviews = $this->doctrine->getRepository(\App\Entity\Review::class)->findBy(array('card' => $card, 'question' => true), array('nbVotes' => 'DESC'));
 
         $response = $reviews;
 
@@ -913,7 +920,7 @@ class CardsData
 
     public function get_related($card)
     {
-        $cards = $this->doctrine->getRepository('AppBundle:Card')->findBy(array('realName' => $card->getRealName(), 'hidden' => false), array('position' => 'ASC'));
+        $cards = $this->doctrine->getRepository(\App\Entity\Card::class)->findBy(array('realName' => $card->getRealName(), 'hidden' => false), array('position' => 'ASC'));
 
         $response = $cards;
 
@@ -931,7 +938,7 @@ class CardsData
 					}
 				}
 			}
-			$cards = $this->doctrine->getRepository('AppBundle:Card')->findBy(array('code' => $cardsToFind, 'hidden' => false), array('pack' => 'ASC', 'position' => 'ASC', 'encounter' => 'ASC',));
+			$cards = $this->doctrine->getRepository(\App\Entity\Card::class)->findBy(array('code' => $cardsToFind, 'hidden' => false), array('pack' => 'ASC', 'position' => 'ASC', 'encounter' => 'ASC',));
 
 			return $cards;
 		}
@@ -954,7 +961,7 @@ class CardsData
     	 */
     	$em = $this->doctrine->getManager();
     	$qb = $em->createQueryBuilder();
-    	$qb->from('AppBundle:Card', 'c');
+    	$qb->from('App\Entity\Card', 'c');
     	$qb->select('c.traits');
     	$qb->distinct();
     	$result = $qb->getQuery()->getResult();

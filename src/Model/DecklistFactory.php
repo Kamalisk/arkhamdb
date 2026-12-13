@@ -1,18 +1,22 @@
 <?php
 
-namespace AppBundle\Model;
+namespace App\Model;
 
-use AppBundle\Entity\Decklist;
-use AppBundle\Entity\Deck;
-use Doctrine\ORM\EntityManager;
-use AppBundle\Helper\DeckValidationHelper;
-use AppBundle\Services\Texts;
-use AppBundle\Entity\Decklistslot;
-use AppBundle\Entity\SideDecklistslot;
+use App\Entity\Decklist;
+use App\Entity\Deck;
+use Doctrine\ORM\EntityManagerInterface;
+use App\Helper\DeckValidationHelper;
+use App\Service\Texts;
+use App\Entity\Decklistslot;
+use App\Entity\SideDecklistslot;
 
 class DecklistFactory
 {
-	public function __construct(EntityManager $doctrine, DeckValidationHelper $deckValidationHelper, Texts $texts)
+	protected $doctrine;
+	protected $deckValidationHelper;
+	protected $texts;
+
+	public function __construct(EntityManagerInterface $doctrine, DeckValidationHelper $deckValidationHelper, Texts $texts)
 	{
 		$this->doctrine = $doctrine;
 		$this->deckValidationHelper = $deckValidationHelper;

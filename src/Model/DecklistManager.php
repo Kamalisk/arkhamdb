@@ -1,17 +1,17 @@
 <?php
 
-namespace AppBundle\Model;
+namespace App\Model;
 
-use Doctrine\ORM\EntityManager;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\Routing\Router;
+use Symfony\Component\Routing\RouterInterface;
 use Psr\Log\LoggerInterface;
-use AppBundle\Entity\User;
-use AppBundle\Entity\Pack;
+use App\Entity\User;
+use App\Entity\Pack;
 use Doctrine\ORM\Query;
 use Doctrine\ORM\Tools\Pagination\Paginator;
-use AppBundle\Entity\Faction;
-use AppBundle\Entity\Card;
+use App\Entity\Faction;
+use App\Entity\Card;
 use Doctrine\Common\Collections\ArrayCollection;
 
 /**
@@ -20,8 +20,15 @@ use Doctrine\Common\Collections\ArrayCollection;
  * @property integer $maxcount Number of found rows for last request
  *
  */
+// a new instance per use, as in the 3.4 config (shared: false)
+#[\Symfony\Component\DependencyInjection\Attribute\Autoconfigure(shared: false)]
 class DecklistManager
 {
+	protected $doctrine;
+	protected $request_stack;
+	protected $router;
+	protected $logger;
+
 	protected $faction;
 	protected $page = 1;
 	protected $start = 0;
@@ -29,7 +36,7 @@ class DecklistManager
 	protected $maxcount = 0;
 	protected $popularityString = '(1+d.nbVotes)/(1 + POWER(DATE_DIFF(CURRENT_TIMESTAMP(), d.dateCreation), 1) )';
 
-	public function __construct(EntityManager $doctrine, RequestStack $request_stack, Router $router, LoggerInterface $logger)
+	public function __construct(EntityManagerInterface $doctrine, RequestStack $request_stack, RouterInterface $router, LoggerInterface $logger)
 	{
 		$this->doctrine = $doctrine;
 		$this->request_stack = $request_stack;
@@ -37,7 +44,7 @@ class DecklistManager
 		$this->logger = $logger;
 	}
 
-	public function setFaction(Faction $faction = null)
+	public function setFaction(?Faction $faction = null)
 	{
 		$this->faction = $faction;
 	}
@@ -65,7 +72,7 @@ class DecklistManager
 	{
 		$qb = $this->doctrine->createQueryBuilder();
 		$qb->select('d');
-		$qb->from('AppBundle:Decklist', 'd');
+		$qb->from('App\Entity\Decklist', 'd');
 		if($this->faction) {
 			$qb->join('d.character', 'c');
 			$qb->where('c.faction = :faction');
@@ -176,7 +183,7 @@ class DecklistManager
 	public function findDecklistsInHotTopic()
 	{
 		$qb = $this->getQueryBuilder();
-		$qb->addSelect('(SELECT count(co) FROM AppBundle:Comment co WHERE co.decklist=d AND DATE_DIFF(CURRENT_TIMESTAMP(), co.dateCreation)<1) AS HIDDEN nbRecentComments');
+		$qb->addSelect('(SELECT count(co) FROM App\Entity\Comment co WHERE co.decklist=d AND DATE_DIFF(CURRENT_TIMESTAMP(), co.dateCreation)<1) AS HIDDEN nbRecentComments');
 		$qb->orderBy('nbRecentComments', 'DESC');
 		$qb->orderBy('d.nbComments', 'DESC');
 		return $this->getPaginator($qb->getQuery());
@@ -226,31 +233,31 @@ class DecklistManager
 	{
 		$request = $this->request_stack->getCurrentRequest();
 
-		$cards_code = $request->query->get('cards');
+		$cards_code = ($request->query->all()['cards'] ?? null);
 		if(!is_array($cards_code)) {
 			$cards_code = [];
 		}
 
-		$faction_code = filter_var($request->query->get('faction'), FILTER_SANITIZE_STRING);
+		$faction_code = \App\Util\LegacyFilter::sanitizeString($request->query->get('faction'));
 		if($faction_code) {
-			$faction = $this->doctrine->getRepository('AppBundle:Faction')->findOneBy(['code' => $faction_code]);
+			$faction = $this->doctrine->getRepository(\App\Entity\Faction::class)->findOneBy(['code' => $faction_code]);
 		}
 
 		$investigator = false;
-		$investigator_code = filter_var($request->query->get('investigator'), FILTER_SANITIZE_STRING);
+		$investigator_code = \App\Util\LegacyFilter::sanitizeString($request->query->get('investigator'));
 		if($investigator_code) {
-			$investigator = $this->doctrine->getRepository('AppBundle:Card')->findOneBy(['code' => $investigator_code]);
+			$investigator = $this->doctrine->getRepository(\App\Entity\Card::class)->findOneBy(['code' => $investigator_code]);
 		}
 
-		$author_name = filter_var($request->query->get('author'), FILTER_SANITIZE_STRING);
+		$author_name = \App\Util\LegacyFilter::sanitizeString($request->query->get('author'));
 
-		$decklist_name = filter_var($request->query->get('name'), FILTER_SANITIZE_STRING);
+		$decklist_name = \App\Util\LegacyFilter::sanitizeString($request->query->get('name'));
 
 		$sort = $request->query->get('sort');
 
-		$packs = $request->query->get('packs');
+		$packs = ($request->query->all()['packs'] ?? null);
 
-		$collection = filter_var($request->query->get('collection'), FILTER_SANITIZE_STRING);
+		$collection = \App\Util\LegacyFilter::sanitizeString($request->query->get('collection'));
 		if (!$packs && $collection && $user) {
 			// figure out users collection and assign the packs here!
 			$owned_packs = $user->getOwnedPacks();
@@ -290,7 +297,7 @@ class DecklistManager
 			}
 		}
 
-		$tag = filter_var($request->query->get('tag'), FILTER_SANITIZE_STRING);
+		$tag = \App\Util\LegacyFilter::sanitizeString($request->query->get('tag'));
 		if($tag) {
 			switch($tag) {
 				case "multiplayer":
@@ -308,7 +315,7 @@ class DecklistManager
 			}
 		}
 
-		$category = filter_var($request->query->get('category'), FILTER_SANITIZE_STRING);
+		$category = \App\Util\LegacyFilter::sanitizeString($request->query->get('category'));
 		if($category) {
 			switch($category) {
 				case "favorites":
@@ -348,8 +355,8 @@ class DecklistManager
 		if(!empty($cards_code) || !empty($packs)) {
 			if (!empty($cards_code) ) {
 				foreach ($cards_code as $i => $card_code) {
-					/* @var $card \AppBundle\Entity\Card */
-					$card = $this->doctrine->getRepository('AppBundle:Card')->findOneBy(array('code' => $card_code));
+					/* @var $card \App\Entity\Card */
+					$card = $this->doctrine->getRepository(\App\Entity\Card::class)->findOneBy(array('code' => $card_code));
 					if ($card->getType()->getCode() == "investigator"){
 						$qb->innerJoin('d.character', "s$i");
 						$qb->andWhere("s$i.code = :card$i");
@@ -368,8 +375,8 @@ class DecklistManager
 			if (!empty($packs)) {
 				$sub = $this->doctrine->createQueryBuilder();
 				$sub->select("c");
-				$sub->from("AppBundle:Card","c");
-				$sub->innerJoin('AppBundle:Decklistslot', 's', 'WITH', 's.card = c');
+				$sub->from("App\Entity\Card","c");
+				$sub->innerJoin('App\Entity\Decklistslot', 's', 'WITH', 's.card = c');
 				$sub->where('c.hidden = false');
 				$sub->andWhere('s.decklist = d');
 				// if a second core set is included ignore check for card quantity

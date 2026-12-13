@@ -1,14 +1,16 @@
 <?php
 
-namespace AppBundle\Helper;
+namespace App\Helper;
 
-use Doctrine\ORM\EntityManager;
-use AppBundle\Entity\Card;
-use AppBundle\Entity\Faction;
+use Doctrine\ORM\EntityManagerInterface;
+use App\Entity\Card;
+use App\Entity\Faction;
 
 class AgendaHelper
 {
-	public function __construct(EntityManager $entityManager)
+	protected $entityManager;
+
+	public function __construct(EntityManagerInterface $entityManager)
 	{
 		$this->entityManager = $entityManager;
 	}
@@ -48,7 +50,7 @@ class AgendaHelper
 	public function getMinorFaction(Card $agenda) {
 		$code = $this->getMinorFactionCode($agenda);
 		if($code) {
-			return $this->entityManager->getRepository('AppBundle:Faction')->findOneBy([ 'code' => $code ]);
+			return $this->entityManager->getRepository(\App\Entity\Faction::class)->findOneBy([ 'code' => $code ]);
 		}
 		return null;
 	}

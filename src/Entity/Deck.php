@@ -666,11 +666,11 @@ class Deck extends \App\Model\ExportableDeck implements \JsonSerializable
     /**
      * Add slot
      *
-     * @param \App\Entity\SideDeckslot $sideSlot
+     * @param \App\Entity\SideDeckSlot $sideSlot
      *
      * @return Deck
      */
-    public function addSideSlot(\App\Entity\SideDeckslot $sideSlot)
+    public function addSideSlot(\App\Entity\SideDeckSlot $sideSlot)
     {
         $this->sideSlots[] = $sideSlot;
 
@@ -680,9 +680,9 @@ class Deck extends \App\Model\ExportableDeck implements \JsonSerializable
     /**
      * Remove slot
      *
-     * @param \App\Entity\SideDeckslot $sideSlot
+     * @param \App\Entity\SideDeckSlot $sideSlot
      */
-    public function removeSideSlot(\App\Entity\SideDeckslot $sideSlot)
+    public function removeSideSlot(\App\Entity\SideDeckSlot $sideSlot)
     {
         $this->sideSlots->removeElement($sideSlot);
     }

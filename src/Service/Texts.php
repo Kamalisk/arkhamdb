@@ -1,11 +1,14 @@
 <?php
 
 
-namespace AppBundle\Services;
+namespace App\Service;
 
 class Texts
 {
-	public function __construct($root_dir)
+	protected $purifier_service;
+	protected $markdown_service;
+
+	public function __construct(#[\Symfony\Component\DependencyInjection\Attribute\Autowire('%kernel.cache_dir%')] string $root_dir)
 	{
         $config = \HTMLPurifier_Config::create(array('Cache.SerializerPath' => $root_dir));
 		$def = $config->getHTMLDefinition(true);

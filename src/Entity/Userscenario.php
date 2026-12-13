@@ -8,6 +8,8 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'user_scenario')]
 class Userscenario
 {
+	protected $name;
+
 	public function serialize() {
 		return [
 				

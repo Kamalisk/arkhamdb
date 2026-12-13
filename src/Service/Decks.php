@@ -1,19 +1,25 @@
 <?php
 
-namespace AppBundle\Services;
+namespace App\Service;
 
-use Doctrine\ORM\EntityManager;
-use AppBundle\Entity\Deck;
-use AppBundle\Entity\Deckslot;
-use AppBundle\Entity\SideDeckslot;
-use Symfony\Bridge\Monolog\Logger;
-use AppBundle\Entity\Deckchange;
-use AppBundle\Helper\DeckValidationHelper;
-use AppBundle\Helper\AgendaHelper;
+use Doctrine\ORM\EntityManagerInterface;
+use App\Entity\Deck;
+use App\Entity\Deckslot;
+use App\Entity\SideDeckSlot;
+use Psr\Log\LoggerInterface;
+use App\Entity\Deckchange;
+use App\Helper\DeckValidationHelper;
+use App\Helper\AgendaHelper;
 
 class Decks
 {
-	public function __construct(EntityManager $doctrine, DeckValidationHelper $deck_validation_helper, AgendaHelper $agenda_helper, Diff $diff, Logger $logger)
+	protected $doctrine;
+	protected $deck_validation_helper;
+	protected $agenda_helper;
+	protected $diff;
+	protected $logger;
+
+	public function __construct(EntityManagerInterface $doctrine, DeckValidationHelper $deck_validation_helper, AgendaHelper $agenda_helper, Diff $diff, LoggerInterface $logger)
 	{
 		$this->doctrine = $doctrine;
 		$this->deck_validation_helper = $deck_validation_helper;
@@ -50,7 +56,7 @@ class Decks
 		$deck_content = [ ];
 
 		if ($decklist_id) {
-			$decklist = $this->doctrine->getRepository ( 'AppBundle:Decklist' )->find ( $decklist_id );
+			$decklist = $this->doctrine->getRepository ( 'App\Entity\Decklist' )->find ( $decklist_id );
 			if ($decklist)
 				$deck->setParent ( $decklist );
 		}
@@ -61,10 +67,10 @@ class Decks
 		$deck->setUser ( $user );
 		$deck->setMinorVersion( $deck->getMinorVersion() + 1 );
 		$cards = [ ];
-		/* @var $latestPack \AppBundle\Entity\Pack */
+		/* @var $latestPack \App\Entity\Pack */
 		$latestPack = null;
 		foreach ( $content as $card_code => $qty ) {
-			$card = $this->doctrine->getRepository ( 'AppBundle:Card' )->findOneBy ( array (
+			$card = $this->doctrine->getRepository ( 'App\Entity\Card' )->findOneBy ( array (
 					"code" => $card_code
 			) );
 			if (!$card) {
@@ -202,13 +208,13 @@ class Decks
 				$this->doctrine->remove ( $slot );
 			}
 			foreach ( $side as $card_code => $qty ) {
-				$card = $this->doctrine->getRepository ( 'AppBundle:Card' )->findOneBy ( array (
+				$card = $this->doctrine->getRepository ( 'App\Entity\Card' )->findOneBy ( array (
 						"code" => $card_code
 				) );
 				if (! $card) {
 					continue;
 				}
-				$slot = new SideDeckslot ();
+				$slot = new SideDeckSlot ();
 				$slot->setQuantity ( $qty );
 				$slot->setCard ( $card );
 				$slot->setDeck ( $deck );
@@ -293,7 +299,7 @@ public function upgradeDeck($deck, $xp, $previous_deck, $upgrades, $exiles)
 
 	public function getUnsavedChanges($deck)
 	{
-		return $this->doctrine->getRepository ( 'AppBundle:Deckchange' )->findBy ( array (
+		return $this->doctrine->getRepository ( 'App\Entity\Deckchange' )->findBy ( array (
 				'deck' => $deck,
 				'isSaved' => FALSE
 		) );

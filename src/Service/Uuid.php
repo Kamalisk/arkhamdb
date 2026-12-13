@@ -1,6 +1,6 @@
 <?php
 
-namespace AppBundle\Services;
+namespace App\Service;
 
 class Uuid
 {

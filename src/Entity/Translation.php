@@ -14,7 +14,7 @@ use Gedmo\Translatable\Entity\Repository\TranslationRepository;
  *   - the unique key and the lookup index keep their names and column order
  * It doesn't extend Gedmo's AbstractTranslation because Doctrine can't change
  * an inherited column's type; Gedmo only needs these accessors.
- * object_class still holds the old "AppBundle\Entity\..." names; see
+ * object_class still holds the old "App\Entity\..." names; see
  * App\Doctrine\LegacyTranslatableListener.
  */
 #[ORM\Entity(repositoryClass: TranslationRepository::class)]

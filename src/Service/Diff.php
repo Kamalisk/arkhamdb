@@ -1,13 +1,13 @@
 <?php
 
 
-namespace AppBundle\Services;
+namespace App\Service;
 
-use Doctrine\ORM\EntityManager;
-use AppBundle\Model\SlotCollectionInterface;
-use AppBundle\Model\SlotInterface;
-use AppBundle\Model\SlotCollectionDecorator;
-use AppBundle\Entity\Deckslot;
+use Doctrine\ORM\EntityManagerInterface;
+use App\Model\SlotCollectionInterface;
+use App\Model\SlotInterface;
+use App\Model\SlotCollectionDecorator;
+use App\Entity\Deckslot;
 use Doctrine\Common\Collections\ArrayCollection;
 
 /**
@@ -17,7 +17,9 @@ use Doctrine\Common\Collections\ArrayCollection;
  */
 class Diff
 {
-    public function __construct(EntityManager $doctrine)
+	protected $em;
+
+    public function __construct(EntityManagerInterface $doctrine)
     {
         $this->em = $doctrine;
     }

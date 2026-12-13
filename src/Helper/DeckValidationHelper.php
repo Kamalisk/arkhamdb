@@ -1,12 +1,14 @@
 <?php
 
-namespace AppBundle\Helper;
-use Doctrine\ORM\EntityManager;
+namespace App\Helper;
+use Doctrine\ORM\EntityManagerInterface;
 
 class DeckValidationHelper
 {
+	protected $entityManager;
 
-	public function __construct(EntityManager $entityManager)
+
+	public function __construct(EntityManagerInterface $entityManager)
 	{
 		$this->entityManager = $entityManager;
 	}
@@ -125,7 +127,7 @@ class DeckValidationHelper
 		if ($deck->getMeta()) {
 			$meta = json_decode($deck->getMeta(), true);
 			if (isset($meta['alternate_back'])) {
-				$card = $this->entityManager->getRepository('AppBundle:Card')->findOneBy([ 'code' => $meta['alternate_back'] ]);
+				$card = $this->entityManager->getRepository(\App\Entity\Card::class)->findOneBy([ 'code' => $meta['alternate_back'] ]);
 				if ($card && $card->getDeckOptions()){
 					$deck_options = json_decode($card->getDeckOptions());
 				}
