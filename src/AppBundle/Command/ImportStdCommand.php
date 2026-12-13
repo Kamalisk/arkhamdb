@@ -447,11 +447,15 @@ class ImportStdCommand extends ContainerAwareCommand
 					'name',
 					'position',
 					'size',
-					'date_release'
+					'date_release',
+					'chapter'
 			], [
 					'cycle_code'
 			], [
-					'cgdb_id'
+					'cgdb_id',
+					'replaced',
+					'reprint_packs',
+					'reprint_type'
 			]);
 			if($pack) {
 				$result[] = $pack;
@@ -591,6 +595,12 @@ class ImportStdCommand extends ContainerAwareCommand
 					}
 				}
 			}
+		}
+
+		// json_array columns read NULL back as [], so treat empty and null as equal
+		if($type === 'json_array') {
+			$currentJsonValue = $currentJsonValue ?: null;
+			$newJsonValue = $newJsonValue ?: null;
 		}
 
 		$different = ($currentJsonValue !== $newJsonValue);

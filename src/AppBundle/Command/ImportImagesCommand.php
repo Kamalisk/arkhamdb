@@ -25,7 +25,7 @@ class ImportImagesCommand extends ContainerAwareCommand
 					CURLOPT_MAXREDIRS      => 10,       // stop after 10 redirects
 					CURLOPT_SSL_VERIFYPEER => false     // Disabled SSL Cert checks
 			);
-	
+
 			$ch      = curl_init( $url );
 			curl_setopt_array( $ch, $options );
 			$content = curl_exec( $ch );
@@ -33,7 +33,7 @@ class ImportImagesCommand extends ContainerAwareCommand
 			$errmsg  = curl_error( $ch );
 			$header  = curl_getinfo( $ch );
 			curl_close( $ch );
-	
+
 			$header['errno']   = $err;
 			$header['errmsg']  = $errmsg;
 			$header['content'] = $content;
@@ -84,9 +84,9 @@ class ImportImagesCommand extends ContainerAwareCommand
 		$output->writeln($rootDir);
 		$logfile = fopen("missing.txt", "w") or die("Unable to open file!");
 		$cards = $repo->findBy([], ['code' => 'ASC']);
-		
+
 		$backlinksCache = [];
-		
+
 		foreach($cards as $card) {
 			$card_code = $card->getCode();
 			$imageurl = $assets_helper->getUrl('bundles/cards/'.$card_code.'.png');
@@ -104,32 +104,19 @@ class ImportImagesCommand extends ContainerAwareCommand
 				$backlinksCache[$card->getLinkedTo()->getCode()] = $card->getLinkedTo()->getCode();
 			}
 
-			if(file_exists($imagepath) || file_exists($imagepath2)) {
-				$output->writeln("Skip ".$card_code);
-				continue;
-			}
 			fwrite($logfile, $card_code." - ".$card->getName().": ");
-			// if we know the cgdb pack id then import it
-			if ($card->getPack()->getCgdbId()){
-				$pack_id = $card->getPack()->getCgdbId();
-			} else {
-				fwrite($logfile, $card_code.": No CGDB ID\n");
-				continue;
-			}
-			// AHC01_121a.jpg
-			echo $card->getPack()->getName()." ".$card->getPack()->getId()."\n";
-			
+
 			if ($article) {
 				// ahc50_jacqueline-fine.png
 				$cgdbfile = sprintf('ahc%02d_%s.png', $pack_id, strtolower(str_replace(" ", "-", $card->getName())));
 				echo $cgdbfile;
 			} else {
 				if ($card->getType()->getCode() == "location" && $card->getDoubleSided()){
-					$cgdbfile = sprintf('AHC%02d_%db.jpg', $pack_id, $card->getPosition());
+					$cgdbfile = sprintf('%sb.jpg', $card->getCode());
 				} else if (isset($backlinksCache[$card->getCode()])) {
-					$cgdbfile = sprintf('AHC%02d_%db.jpg', $pack_id, $card->getPosition());
+					$cgdbfile = sprintf('%sb.jpg', $card->getCode());
 				} else {
-					$cgdbfile = sprintf('AHC%02d_%d.jpg', $pack_id, $card->getPosition());
+					$cgdbfile = sprintf('%s.jpg', $card->getCode());
 				}
 			}
 
@@ -139,42 +126,47 @@ class ImportImagesCommand extends ContainerAwareCommand
 					$cgdburl = $article_cards[$cgdbfile];
 				}
 			} else {
-				$cgdburl = "http://lcg-cdn.fantasyflightgames.com/ahlcg/" . $cgdbfile;
+				$cgdburl = "https://img2.arkhamcards.com/cards/" . $cgdbfile;
 			}
 
-			$dirname = dirname($imagepath);
-			$outputfile = $dirname . DIRECTORY_SEPARATOR . $card_code . ".jpg";
-
-			$image = @file_get_contents($cgdburl);
-			if($image !== FALSE) {
-				file_put_contents($outputfile, $image);
-				$output->writeln("New file at $outputfile");
-			}else {
-				$cgdbfile = sprintf('AHC%02d_%da.jpg', $pack_id, $card->getPosition());
-				$cgdburl2 = "http://lcg-cdn.fantasyflightgames.com/ahlcg/" . $cgdbfile;
+			if(file_exists($imagepath) || file_exists($imagepath2)) {
+				$output->writeln("Skip front of ".$card_code);
+			} else {
 				$dirname = dirname($imagepath);
 				$outputfile = $dirname . DIRECTORY_SEPARATOR . $card_code . ".jpg";
 
-				$image = @file_get_contents($cgdburl2);
+				$image = @file_get_contents($cgdburl);
 				if($image !== FALSE) {
 					file_put_contents($outputfile, $image);
 					$output->writeln("New file at $outputfile");
 				}else {
-					$output->writeln("NO Image for $card_code");
-					fwrite($logfile, "no image found");
+					$cgdbfile = sprintf('%sa.jpg', $card->getCode());
+					$cgdburl2 = "https://img2.arkhamcards.com/cards/" . $cgdbfile;
+					$dirname = dirname($imagepath);
+					$outputfile = $dirname . DIRECTORY_SEPARATOR . $card_code . ".jpg";
+
+					$image = @file_get_contents($cgdburl2);
+					if($image !== FALSE) {
+						file_put_contents($outputfile, $image);
+						$output->writeln("New file at $outputfile");
+					}else {
+						$output->writeln("NO Image for $card_code");
+						fwrite($logfile, "no image found");
+					}
 				}
 			}
 
+
 			if ($card->getDoubleSided()){
 				if(file_exists($imagepath_back) || file_exists($imagepath2_back)) {
-					$output->writeln("Skip back".$card_code);
+					$output->writeln("Skip back of ".$card_code);
 				} else {
 					if ($card->getType()->getCode() == "location"){
-						$cgdbfile = sprintf('AHC%02d_%d.jpg', $pack_id, $card->getPosition());
+						$cgdbfile = sprintf('%s.jpg', $card->getCode());
 					}else {
-						$cgdbfile = sprintf('AHC%02d_%db.jpg', $pack_id, $card->getPosition());
+						$cgdbfile = sprintf('%sb.jpg', $card->getCode());
 					}
-					$cgdburl = "http://lcg-cdn.fantasyflightgames.com/ahlcg/" . $cgdbfile;
+					$cgdburl = "https://img2.arkhamcards.com/cards/" . $cgdbfile;
 					echo $cgdburl;
 					$image = @file_get_contents($cgdburl);
 					if($image !== FALSE) {
