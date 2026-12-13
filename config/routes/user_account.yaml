@@ -51,3 +51,23 @@ fos_user_registration_confirmed:
     path: /register/confirmed
     methods: [GET]
     controller: App\Controller\RegistrationController::confirmedAction
+
+fos_user_resetting_request:
+    path: /resetting/request
+    methods: [GET]
+    controller: App\Controller\ResettingController::requestAction
+
+fos_user_resetting_send_email:
+    path: /resetting/send-email
+    methods: [POST]
+    controller: App\Controller\ResettingController::sendEmailAction
+
+fos_user_resetting_check_email:
+    path: /resetting/check-email
+    methods: [GET]
+    controller: App\Controller\ResettingController::checkEmailAction
+
+fos_user_resetting_reset:
+    path: /resetting/reset/{token}
+    methods: [GET, POST]
+    controller: App\Controller\ResettingController::resetAction
