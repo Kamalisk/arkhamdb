@@ -1,17 +1,24 @@
 doctrine:
     dbal:
         url: '%env(resolve:DATABASE_URL)%'
-
-        # IMPORTANT: You MUST configure your server version,
-        # either here or in the DATABASE_URL env var (see .env file)
-        #server_version: '16'
+        # Match the live server and the existing utf8mb3 tables exactly, so
+        # Doctrine's schema tools see no difference.
+        server_version: '8.0.46'
+        charset: utf8
+        default_table_options:
+            charset: utf8mb3
+            collate: utf8mb3_unicode_ci
+        # Legacy tables that nothing maps or uses: leave them alone.
+        schema_filter: ~^(?!(card_card|bonded)$)~
+        types:
+            # Removed from DBAL 4; same storage as the 3.4 app.
+            array: App\Doctrine\Type\LegacyArrayType
+            json_array: App\Doctrine\Type\LegacyJsonArrayType
 
         profiling_collect_backtrace: '%kernel.debug%'
     orm:
         validate_xml_mapping: true
         naming_strategy: doctrine.orm.naming_strategy.underscore
-        identity_generation_preferences:
-            Doctrine\DBAL\Platforms\PostgreSQLPlatform: identity
         auto_mapping: true
         mappings:
             App:
@@ -19,6 +26,12 @@ doctrine:
                 is_bundle: false
                 dir: '%kernel.project_dir%/src/Entity'
                 prefix: 'App\Entity'
+        dql:
+            string_functions:
+                replace: App\DQL\ReplaceFunction
+                binary: App\DQL\BinaryFunction
+            numeric_functions:
+                power: App\DQL\PowerFunction
 
 when@test:
     doctrine:
