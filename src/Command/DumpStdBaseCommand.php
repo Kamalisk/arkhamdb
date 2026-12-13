@@ -1,14 +1,13 @@
 <?php
 
-namespace AppBundle\Command;
+namespace App\Command;
 
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Bundle\FrameworkBundle\Command\ContainerAwareCommand;
 
-class DumpStdBaseCommand extends ContainerAwareCommand
+class DumpStdBaseCommand extends ContainerCommand
 {
 
 	protected function configure()
@@ -24,10 +23,10 @@ class DumpStdBaseCommand extends ContainerAwareCommand
 				;
 	}
 
-	protected function execute(InputInterface $input, OutputInterface $output)
+	protected function execute(InputInterface $input, OutputInterface $output): int
 	{
 		$entityName = $input->getArgument('entityName');
-		$entityFullName = 'AppBundle:'.ucfirst($entityName);
+		$entityFullName = 'App\\Entity\\'.ucfirst($entityName);
 
 		$repository = $this->getContainer()->get('doctrine')->getManager()->getRepository($entityFullName);
 
@@ -43,5 +42,7 @@ class DumpStdBaseCommand extends ContainerAwareCommand
 
 		$output->write(json_encode($arr, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES ));
 		$output->writeln("");
+
+		return 0;
 	}
 }

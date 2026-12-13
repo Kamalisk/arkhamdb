@@ -1,17 +1,16 @@
 <?php
 
-namespace AppBundle\Command;
+namespace App\Command;
 
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Bundle\FrameworkBundle\Command\ContainerAwareCommand;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Console\Output\BufferedOutput;
 
-class ExportStdCommand extends ContainerAwareCommand
+class ExportStdCommand extends ContainerCommand
 {
 
 	protected function configure()
@@ -27,7 +26,7 @@ class ExportStdCommand extends ContainerAwareCommand
 		;
 	}
 
-	protected function execute(InputInterface $input, OutputInterface $output)
+	protected function execute(InputInterface $input, OutputInterface $output): int
 	{
 		$fs = new Filesystem();
 		
@@ -43,7 +42,7 @@ class ExportStdCommand extends ContainerAwareCommand
 		
 		foreach($things as $thing) 
 		{
-			$filepath = "${path}/${thing}s.json";
+			$filepath = "{$path}/{$thing}s.json";
 			$output->writeln("Exporting to <info>$filepath</info>");
 			
 			$command = $this->getApplication()->find('app:dump:std:base');
@@ -59,11 +58,11 @@ class ExportStdCommand extends ContainerAwareCommand
 			}
 		}
 		
-		$packs = $this->getContainer()->get('doctrine')->getManager()->getRepository('AppBundle:Pack')->findAll();
+		$packs = $this->getContainer()->get('doctrine')->getManager()->getRepository(\App\Entity\Pack::class)->findAll();
 		
 		foreach($packs as $pack) {
 			$pack_code = $pack->getCode();
-			$filepath = "${path}/pack/${pack_code}.json";
+			$filepath = "{$path}/pack/{$pack_code}.json";
 			$output->writeln("Exporting to <info>$filepath</info>");
 	
 			$command = $this->getApplication()->find('app:dump:std:cards');
@@ -77,7 +76,7 @@ class ExportStdCommand extends ContainerAwareCommand
 			} else {
 				throw new \Exception("An error occured (code $returnCode)");
 			}
-			$filepath = "${path}/pack/${pack_code}_encounter.json";
+			$filepath = "{$path}/pack/{$pack_code}_encounter.json";
 			$output->writeln("Exporting to <info>$filepath</info>");
 	
 			$command = $this->getApplication()->find('app:dump:std:cards');
@@ -92,5 +91,7 @@ class ExportStdCommand extends ContainerAwareCommand
 				throw new \Exception("An error occured (code $returnCode)");
 			}
 		}
+
+		return 0;
 	}
 }

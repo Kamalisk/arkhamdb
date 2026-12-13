@@ -1,13 +1,12 @@
 <?php
 
-namespace AppBundle\Command;
+namespace App\Command;
 
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Bundle\FrameworkBundle\Command\ContainerAwareCommand;
 
-class SuggestionsCommand extends ContainerAwareCommand
+class SuggestionsCommand extends ContainerCommand
 {
 
 	protected function configure()
@@ -18,11 +17,11 @@ class SuggestionsCommand extends ContainerAwareCommand
 		;
 	}
 
-	protected function execute(InputInterface $input, OutputInterface $output)
+	protected function execute(InputInterface $input, OutputInterface $output): int
 	{
 		$dbh = $this->getContainer()->get('doctrine')->getConnection();
 		ini_set('memory_limit', '1G');
-		$webdir = $this->getContainer()->get('kernel')->getRootDir() . "/../web";
+		$webdir = $this->getContainer()->getParameter('app.public_dir');
 		// generate suggestions per investigator
 		$investigators = $dbh->executeQuery(
 			"SELECT
@@ -31,13 +30,15 @@ class SuggestionsCommand extends ContainerAwareCommand
 			from card c
 			where c.type_id = 1
 			order by c.id
-		")->fetchAll();
+		")->fetchAllAssociative();
 
 		foreach($investigators as $index => $card) {
 			$runner = $this->getSuggestionsForSide($card['id']);
 			file_put_contents($webdir."/sugg-".$card['code'].".json", json_encode($runner));
 		}
 		$output->writeln('done');
+
+		return 0;
 	}
 
 	private function getAllPairs($arr)
@@ -75,7 +76,7 @@ class SuggestionsCommand extends ContainerAwareCommand
 			where c.xp is not null
 			group by c.id, c.code, c.faction_id
 			order by c.id
-		")->fetchAll();
+		")->fetchAllAssociative();
 
 		$cardIndexById = array();
 		$maxnbdecks = 0;
@@ -98,7 +99,7 @@ class SuggestionsCommand extends ContainerAwareCommand
 			from deck d
 			where d.character_id = '".$side_id."'
 			order by d.id
-		", array($side_id))->fetchAll();
+		", array($side_id))->fetchAllAssociative();
 
 		$stmt = $dbh->prepare(
 			"SELECT
@@ -111,8 +112,7 @@ class SuggestionsCommand extends ContainerAwareCommand
 
 		foreach($decks as $deck_id) {
 			$stmt->bindValue(1, $deck_id['id']);
-			$stmt->execute();
-			$slots = $stmt->fetchAll();
+			$slots = $stmt->executeQuery()->fetchAllAssociative();
 			$pairs = $this->getAllPairs($slots);
 			/*
 			* $pairs holds all the pairs of card_id seen in deck_id

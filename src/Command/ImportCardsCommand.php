@@ -1,18 +1,17 @@
 <?php
 
-namespace AppBundle\Command;
+namespace App\Command;
 
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Bundle\FrameworkBundle\Command\ContainerAwareCommand;
-use AppBundle\Entity\Card;
-use AppBundle\Entity\Encounter;
+use App\Entity\Card;
+use App\Entity\Encounter;
 use Symfony\Component\Console\Question\ConfirmationQuestion;
 
-class ImportCardsCommand extends ContainerAwareCommand
+class ImportCardsCommand extends ContainerCommand
 {
 
     protected function configure()
@@ -48,7 +47,7 @@ class ImportCardsCommand extends ContainerAwareCommand
     }
 
 
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
     	
     		function wtf($t, $allFactions){
@@ -99,16 +98,16 @@ class ImportCardsCommand extends ContainerAwareCommand
         $helper = $this->getHelper('question');
 
         $assets_helper = $this->getContainer()->get('assets.packages');
-        $rootDir = $this->getContainer()->get('kernel')->getRootDir();
+        $publicDir = $this->getContainer()->getParameter('app.public_dir');
         
-        /* @var $allFactions \AppBundle\Entity\Faction[] */
-        $allFactions = $em->getRepository('AppBundle:Faction')->findAll();
+        /* @var $allFactions \App\Entity\Faction[] */
+        $allFactions = $em->getRepository(\App\Entity\Faction::class)->findAll();
         
-        /* @var $allFactions \AppBundle\Entity\Encounter[] */
-        $allEncounters = $em->getRepository('AppBundle:Encounter')->findAll();
+        /* @var $allFactions \App\Entity\Encounter[] */
+        $allEncounters = $em->getRepository(\App\Entity\Encounter::class)->findAll();
         
-        /* @var $allTypes \AppBundle\Entity\Type[] */
-        $allTypes = $em->getRepository('AppBundle:Type')->findAll();
+        /* @var $allTypes \App\Entity\Type[] */
+        $allTypes = $em->getRepository(\App\Entity\Type::class)->findAll();
         
         $filename = $input->getArgument('filename');
         
@@ -130,7 +129,7 @@ class ImportCardsCommand extends ContainerAwareCommand
 	        if(!preg_match('/^cards = (.*);$/', $file, $matches)) {
 			$file = gzdecode($file);
 			$output->writeln("<error>Error while parsing js file</error>");
-			return;
+			return 0;
         	}
         }
         //$output->writeln("File successfully downloaded");
@@ -158,8 +157,8 @@ class ImportCardsCommand extends ContainerAwareCommand
           $setname = str_replace(['“', '”', '’'], ['"', '"', '\''], $setname);
           
           
-          /* @var $pack \AppBundle\Entity\Pack */
-          $pack = $em->getRepository('AppBundle:Pack')->findOneBy(array('name' => $setname));
+          /* @var $pack \App\Entity\Pack */
+          $pack = $em->getRepository(\App\Entity\Pack::class)->findOneBy(array('name' => $setname));
           if(!$pack)
           {
           	//$output->writeln("<error>Cannot find pack [".$setname."]</error>");
@@ -174,12 +173,12 @@ class ImportCardsCommand extends ContainerAwareCommand
           }
           
           if (isset($data['xp'])){
-          	//$card = $em->getRepository('AppBundle:Card')->findOneBy(array('name' => $name, 'pack' => $pack, 'xp' => $data['xp']));
+          	//$card = $em->getRepository(\App\Entity\Card::class)->findOneBy(array('name' => $name, 'pack' => $pack, 'xp' => $data['xp']));
           } else {
-          	//$card = $em->getRepository('AppBundle:Card')->findOneBy(array('name' => $name, 'pack' => $pack));
+          	//$card = $em->getRepository(\App\Entity\Card::class)->findOneBy(array('name' => $name, 'pack' => $pack));
           }
           
-          /* @var $card \AppBundle\Entity\Card */
+          /* @var $card \App\Entity\Card */
           
           //if($card) continue;
           //if($card && $card->getOctgnId()) continue;
@@ -413,7 +412,7 @@ class ImportCardsCommand extends ContainerAwareCommand
           
           //$card_code = $card->getCode();
           //$imageurl = $assets_helper->getUrl('bundles/cards/'.$card->getCode().'.png');
-          //$imagepath= $rootDir . '/../web' . preg_replace('/\?.*/', '', $imageurl);
+          //$imagepath= $publicDir . preg_replace('/\?.*/', '', $imageurl);
           //$dirname  = dirname($imagepath);
           //$outputfile = $dirname . DIRECTORY_SEPARATOR . $card->getCode() . ".jpg";
           
@@ -428,5 +427,7 @@ class ImportCardsCommand extends ContainerAwareCommand
         //$em->flush();
         echo json_encode($card_data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES );
         //$output->writeln("Done.");
-    }
+
+		return 0;
+	}
 }

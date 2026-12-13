@@ -1,14 +1,13 @@
 <?php
 
-namespace AppBundle\Command;
+namespace App\Command;
 
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Bundle\FrameworkBundle\Command\ContainerAwareCommand;
 
-class DonatorCommand extends ContainerAwareCommand
+class DonatorCommand extends ContainerCommand
 {
 
     protected function configure()
@@ -29,16 +28,16 @@ class DonatorCommand extends ContainerAwareCommand
         ;
     }
 
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $email = $input->getArgument('email');
         $donation = $input->getArgument('donation');
 
         /* @var $em \Doctrine\ORM\EntityManager */
         $em = $this->getContainer()->get('doctrine')->getManager();
-        /* @var $repo \AppBundle\Entity\ReviewRepository */
-        $repo = $em->getRepository('AppBundle:User');
-        /* @var $user \AppBundle\Entity\User */
+        /* @var $repo \App\Entity\ReviewRepository */
+        $repo = $em->getRepository(\App\Entity\User::class);
+        /* @var $user \App\Entity\User */
         $user = $repo->findOneBy(array('email' => $email));
         if(!$user) {
         	$user = $repo->findOneBy(array('username' => $email));
@@ -55,5 +54,7 @@ class DonatorCommand extends ContainerAwareCommand
         } else {
             $output->writeln(date('c') . " " . "Cannot find user [$email]");
         }
-    }
+
+		return 0;
+	}
 }

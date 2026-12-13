@@ -1,13 +1,12 @@
 <?php
 
-namespace AppBundle\Command;
+namespace App\Command;
 
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Bundle\FrameworkBundle\Command\ContainerAwareCommand;
 
-class StaticCardsCommand extends ContainerAwareCommand
+class StaticCardsCommand extends ContainerCommand
 {
 
 	protected function configure()
@@ -18,7 +17,7 @@ class StaticCardsCommand extends ContainerAwareCommand
 		;
 	}
 
-	protected function execute(InputInterface $input, OutputInterface $output)
+	protected function execute(InputInterface $input, OutputInterface $output): int
 	{
 		$output->writeln("Generate cards json.");
 		$doctrine = $this->getContainer()->get('doctrine');
@@ -26,14 +25,14 @@ class StaticCardsCommand extends ContainerAwareCommand
 		$supported_locales = $this->getContainer()->getParameter('supported_locales');
 		$default_locale = $this->getContainer()->getParameter('locale');
 		foreach($supported_locales as $supported_locale) {
-			$doctrine->getRepository('AppBundle:Card')->setDefaultLocale($supported_locale);
+			$doctrine->getRepository(\App\Entity\Card::class)->setDefaultLocale($supported_locale);
 
-			$list_cards = $doctrine->getRepository('AppBundle:Card')->findAll();
+			$list_cards = $doctrine->getRepository(\App\Entity\Card::class)->findAll();
 
 			$bonded_cards = [];
 			foreach($list_cards as $card) {
 				if ($card->getBondedTo()) {
-					$matching_cards = $doctrine->getRepository('AppBundle:Card')->findBy(['realName' => $card->getBondedTo()]);
+					$matching_cards = $doctrine->getRepository(\App\Entity\Card::class)->findBy(['realName' => $card->getBondedTo()]);
 					if (count($matching_cards) > 0) {
 						foreach($matching_cards as $matching_card) {
 							if (!isset($bonded_cards[$matching_card->getCode()])) {
@@ -46,27 +45,29 @@ class StaticCardsCommand extends ContainerAwareCommand
 			}
 
 			$cards = array();
-			/* @var $card \AppBundle\Entity\Card */
+			/* @var $card \App\Entity\Card */
 			foreach($list_cards as $card) {
 				$cards[] = $this->getContainer()->get('cards_data')->getCardInfo($card, true, $bonded_cards, $supported_locale);
 			}
 
 			$content = json_encode($cards);
-			$webdir = $this->getContainer()->get('kernel')->getRootDir() . "/../web";
+			$webdir = $this->getContainer()->getParameter('app.public_dir');
 			file_put_contents($webdir."/cards-all-".$supported_locale.".json", $content);
 
-			$list_cards = $doctrine->getRepository('AppBundle:Card')->findAllWithoutEncounter();
+			$list_cards = $doctrine->getRepository(\App\Entity\Card::class)->findAllWithoutEncounter();
 			// build the file
 			$cards = array();
-			/* @var $card \AppBundle\Entity\Card */
+			/* @var $card \App\Entity\Card */
 			foreach($list_cards as $card) {
 				$cards[] = $this->getContainer()->get('cards_data')->getCardInfo($card, true, $bonded_cards, $supported_locale);
 			}
 			$content = json_encode($cards);
-			$webdir = $this->getContainer()->get('kernel')->getRootDir() . "/../web";
+			$webdir = $this->getContainer()->getParameter('app.public_dir');
 			file_put_contents($webdir."/cards-player-".$supported_locale.".json", $content);
 		}
 		$output->writeln("Done.");
+
+		return 0;
 	}
 
 }

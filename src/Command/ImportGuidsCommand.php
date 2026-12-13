@@ -1,14 +1,13 @@
 <?php
 
-namespace AppBundle\Command;
+namespace App\Command;
 
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Bundle\FrameworkBundle\Command\ContainerAwareCommand;
 
-class ImportGuidsCommand extends ContainerAwareCommand
+class ImportGuidsCommand extends ContainerCommand
 {
 
 	protected function configure()
@@ -26,17 +25,17 @@ class ImportGuidsCommand extends ContainerAwareCommand
 
 
 
-	protected function execute(InputInterface $input, OutputInterface $output)
+	protected function execute(InputInterface $input, OutputInterface $output): int
 	{
 		/* @var $em \Doctrine\ORM\EntityManager */
 		$em = $this->getContainer()->get('doctrine')->getManager();
 
 		$setid = $input->getArgument('setid');
 
-		/* @var $repo \AppBundle\Entity\ReviewRepository */
-		$repo = $em->getRepository('AppBundle:Card');
+		/* @var $repo \App\Entity\ReviewRepository */
+		$repo = $em->getRepository(\App\Entity\Card::class);
 
-		$setrepo = $em->getRepository('AppBundle:Pack');
+		$setrepo = $em->getRepository(\App\Entity\Pack::class);
 		if ($setid){
 			$sets = $setrepo->findBy(['code' => $setid], ['code' => 'ASC']);
 		} else {
@@ -161,5 +160,7 @@ class ImportGuidsCommand extends ContainerAwareCommand
 			$em->flush();
 			
 		}
+
+		return 0;
 	}
 }

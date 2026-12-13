@@ -1,14 +1,13 @@
 <?php
 
-namespace AppBundle\Command;
+namespace App\Command;
 
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Bundle\FrameworkBundle\Command\ContainerAwareCommand;
 
-class RemoveUserCommand extends ContainerAwareCommand
+class RemoveUserCommand extends ContainerCommand
 {
 
     protected function configure()
@@ -24,21 +23,21 @@ class RemoveUserCommand extends ContainerAwareCommand
         ;
     }
 
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $em = $this->getContainer()->get('doctrine')->getManager();
 
         $user_id = $input->getArgument('user_id');
-        $user = $em->getRepository('AppBundle:User')->find($user_id);
+        $user = $em->getRepository(\App\Entity\User::class)->find($user_id);
 
         if(!$user) {
             $output->writeln("User not found");
-            return;
+            return 0;
         }
 
         $output->writeln("User ".$user->getUsername());
 
-        $decks = $em->getRepository('AppBundle:Deck')->findBy(array(
+        $decks = $em->getRepository(\App\Entity\Deck::class)->findBy(array(
             'user' => $user
         ));
 
@@ -46,7 +45,7 @@ class RemoveUserCommand extends ContainerAwareCommand
 
         foreach($decks as $deck)
         {
-            $children = $em->getRepository('AppBundle:Decklist')->findBy(array(
+            $children = $em->getRepository(\App\Entity\Decklist::class)->findBy(array(
                 'parent' => $deck
             ));
             foreach($children as $child) {
@@ -57,7 +56,7 @@ class RemoveUserCommand extends ContainerAwareCommand
 
         $output->writeln("Decks deleted");
 
-        $decklists = $em->getRepository('AppBundle:Decklist')->findBy(array(
+        $decklists = $em->getRepository(\App\Entity\Decklist::class)->findBy(array(
             'user' => $user
         ));
 
@@ -65,19 +64,19 @@ class RemoveUserCommand extends ContainerAwareCommand
 
         foreach($decklists as $decklist)
         {
-            $successors = $em->getRepository('AppBundle:Decklist')->findBy(array(
+            $successors = $em->getRepository(\App\Entity\Decklist::class)->findBy(array(
                 'precedent' => $decklist
             ));
             foreach($successors as $successor) {
-                /* @var $successor \AppBundle\Entity\Decklist */
+                /* @var $successor \App\Entity\Decklist */
                 $successor->setPrecedent(null);
             }
 
-            $children = $em->getRepository('AppBundle:Deck')->findBy(array(
+            $children = $em->getRepository(\App\Entity\Deck::class)->findBy(array(
                 'parent' => $decklist
             ));
             foreach($children as $child) {
-                /* @var $child \AppBundle\Entity\Deck */
+                /* @var $child \App\Entity\Deck */
                 $child->setParent(null);
             }
 
@@ -91,5 +90,7 @@ class RemoveUserCommand extends ContainerAwareCommand
         $output->writeln("User locked");
 
         $em->flush();
-    }
+
+		return 0;
+	}
 }

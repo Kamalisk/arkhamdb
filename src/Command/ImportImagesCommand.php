@@ -1,14 +1,13 @@
 <?php
 
-namespace AppBundle\Command;
+namespace App\Command;
 
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Bundle\FrameworkBundle\Command\ContainerAwareCommand;
 
-class ImportImagesCommand extends ContainerAwareCommand
+class ImportImagesCommand extends ContainerCommand
 {
 
 	protected function get_web_page( $url )
@@ -53,7 +52,7 @@ class ImportImagesCommand extends ContainerAwareCommand
 		;
 	}
 
-	protected function execute(InputInterface $input, OutputInterface $output)
+	protected function execute(InputInterface $input, OutputInterface $output): int
 	{
 
 		$article = $input->getArgument('article');
@@ -77,11 +76,11 @@ class ImportImagesCommand extends ContainerAwareCommand
 		/* @var $em \Doctrine\ORM\EntityManager */
 		$em = $this->getContainer()->get('doctrine')->getManager();
 
-		/* @var $repo \AppBundle\Entity\ReviewRepository */
-		$repo = $em->getRepository('AppBundle:Card');
+		/* @var $repo \App\Entity\ReviewRepository */
+		$repo = $em->getRepository(\App\Entity\Card::class);
 
-		$rootDir = $this->getContainer()->get('kernel')->getRootDir();
-		$output->writeln($rootDir);
+		$publicDir = $this->getContainer()->getParameter('app.public_dir');
+		$output->writeln($publicDir);
 		$logfile = fopen("missing.txt", "w") or die("Unable to open file!");
 		$cards = $repo->findBy([], ['code' => 'ASC']);
 
@@ -91,13 +90,13 @@ class ImportImagesCommand extends ContainerAwareCommand
 			$card_code = $card->getCode();
 			$imageurl = $assets_helper->getUrl('bundles/cards/'.$card_code.'.png');
 			$imageurl2 = $assets_helper->getUrl('bundles/cards/'.$card_code.'.jpg');
-			$imagepath = $rootDir . '/../web' . preg_replace('/\?.*/', '', $imageurl);
-			$imagepath2 = $rootDir . '/../web' . preg_replace('/\?.*/', '', $imageurl2);
+			$imagepath = $publicDir . preg_replace('/\?.*/', '', $imageurl);
+			$imagepath2 = $publicDir . preg_replace('/\?.*/', '', $imageurl2);
 
 			$imageurl_back = $assets_helper->getUrl('bundles/cards/'.$card_code.'b.png');
 			$imageurl2_back = $assets_helper->getUrl('bundles/cards/'.$card_code.'b.jpg');
-			$imagepath_back = $rootDir . '/../web' . preg_replace('/\?.*/', '', $imageurl_back);
-			$imagepath2_back = $rootDir . '/../web' . preg_replace('/\?.*/', '', $imageurl2_back);
+			$imagepath_back = $publicDir . preg_replace('/\?.*/', '', $imageurl_back);
+			$imagepath2_back = $publicDir . preg_replace('/\?.*/', '', $imageurl2_back);
 			$pack_id = $card->getPack()->getId();
 
 			if ($card->getLinkedTo()){
@@ -182,5 +181,7 @@ class ImportImagesCommand extends ContainerAwareCommand
 			fwrite($logfile, "\n");
 		}
 		fclose($logfile);
+
+		return 0;
 	}
 }

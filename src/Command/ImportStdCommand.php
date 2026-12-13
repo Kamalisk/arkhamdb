@@ -1,6 +1,6 @@
 <?php
 
-namespace AppBundle\Command;
+namespace App\Command;
 
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -8,14 +8,13 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Question\ConfirmationQuestion;
-use Symfony\Bundle\FrameworkBundle\Command\ContainerAwareCommand;
 use Symfony\Component\Filesystem\Filesystem;
 use Doctrine\ORM\EntityManager;
-use AppBundle\Entity\Cycle;
-use AppBundle\Entity\Pack;
-use AppBundle\Entity\Card;
+use App\Entity\Cycle;
+use App\Entity\Pack;
+use App\Entity\Card;
 
-class ImportStdCommand extends ContainerAwareCommand
+class ImportStdCommand extends ContainerCommand
 {
 	/* @var $em EntityManager */
 	private $em;
@@ -48,12 +47,12 @@ class ImportStdCommand extends ContainerAwareCommand
 	        );
 	}
 
-	protected function execute(InputInterface $input, OutputInterface $output)
+	protected function execute(InputInterface $input, OutputInterface $output): int
 	{
 		ini_set('memory_limit', '2G');
 		$path = $input->getArgument('path');
 		$player_only = $input->getOption('player');
-		$this->em = $this->getContainer()->get('doctrine')->getEntityManager();
+		$this->em = $this->getContainer()->get('doctrine')->getManager();
 		$this->output = $output;
 
 		/* @var $helper \Symfony\Component\Console\Helper\QuestionHelper */
@@ -201,7 +200,7 @@ class ImportStdCommand extends ContainerAwareCommand
 			$output->writeln("Resolving Duplicates");
 			$this->loadCollection('Card');
 			foreach($this->duplicates as $duplicate) {
-				$duplicate_of = $this->em->getRepository('AppBundle\\Entity\\Card')->findOneBy(['code' => $duplicate['duplicate_of']]);
+				$duplicate_of = $this->em->getRepository('App\\Entity\\Card')->findOneBy(['code' => $duplicate['duplicate_of']]);
 				$new_card = $duplicate['card'];
 				// create a new "card" using the data of this card.
 				$new_card_data = $duplicate_of->serialize();
@@ -243,8 +242,8 @@ class ImportStdCommand extends ContainerAwareCommand
 			$output->writeln("Resolving Links");
 			$this->loadCollection('Card');
 			foreach($this->links as $link) {
-				$card = $this->em->getRepository('AppBundle\\Entity\\Card')->findOneBy(['code' => $link['card_id']]);
-				$target = $this->em->getRepository('AppBundle\\Entity\\Card')->findOneBy(['code' => $link['target_id']]);
+				$card = $this->em->getRepository('App\\Entity\\Card')->findOneBy(['code' => $link['card_id']]);
+				$target = $this->em->getRepository('App\\Entity\\Card')->findOneBy(['code' => $link['target_id']]);
 				if ($card && $target) {
 					if (isset($link['type']) && $link['type'] == 'alternate_of') {
 						$card->setAlternateOf($target);
@@ -264,6 +263,7 @@ class ImportStdCommand extends ContainerAwareCommand
 
 		$output->writeln("Done.");
 
+		return 0;
 	}
 
 	protected function importFactionsJsonFile(\SplFileInfo $fileinfo)
@@ -273,7 +273,7 @@ class ImportStdCommand extends ContainerAwareCommand
 		$list = $this->getDataFromFile($fileinfo);
 		foreach($list as $data)
 		{
-			$faction = $this->getEntityFromData('AppBundle\\Entity\\Faction', $data, [
+			$faction = $this->getEntityFromData('App\\Entity\\Faction', $data, [
 					'code',
 					'name',
 					'is_primary'
@@ -294,7 +294,7 @@ class ImportStdCommand extends ContainerAwareCommand
 		$list = $this->getDataFromFile($fileinfo);
 		foreach($list as $data)
 		{
-			$type = $this->getEntityFromData('AppBundle\\Entity\\Type', $data, [
+			$type = $this->getEntityFromData('App\\Entity\\Type', $data, [
 					'code',
 					'name'
 			], [], []);
@@ -314,7 +314,7 @@ class ImportStdCommand extends ContainerAwareCommand
 		$list = $this->getDataFromFile($fileinfo);
 		foreach($list as $data)
 		{
-			$type = $this->getEntityFromData('AppBundle\\Entity\\Subtype', $data, [
+			$type = $this->getEntityFromData('App\\Entity\\Subtype', $data, [
 					'code',
 					'name'
 			], [], []);
@@ -334,7 +334,7 @@ class ImportStdCommand extends ContainerAwareCommand
 		$list = $this->getDataFromFile($fileinfo);
 		foreach($list as $data)
 		{
-			$type = $this->getEntityFromData('AppBundle\\Entity\\Encounter', $data, [
+			$type = $this->getEntityFromData('App\\Entity\\Encounter', $data, [
 					'code',
 					'name'
 			], [], []);
@@ -355,7 +355,7 @@ class ImportStdCommand extends ContainerAwareCommand
 		$list = $this->getDataFromFile($fileinfo);
 		foreach($list as $data)
 		{
-			$type = $this->getEntityFromData('AppBundle\\Entity\\Scenario', $data, [
+			$type = $this->getEntityFromData('App\\Entity\\Scenario', $data, [
 				'code',
 				'name'
 			], [
@@ -377,7 +377,7 @@ class ImportStdCommand extends ContainerAwareCommand
 		$list = $this->getDataFromFile($fileinfo);
 		foreach($list as $data)
 		{
-			$type = $this->getEntityFromData('AppBundle\\Entity\\Campaign', $data, [
+			$type = $this->getEntityFromData('App\\Entity\\Campaign', $data, [
 					'code',
 					'name',
 					'size'
@@ -397,7 +397,7 @@ class ImportStdCommand extends ContainerAwareCommand
 
 		$cyclesData = $this->getDataFromFile($fileinfo);
 		foreach($cyclesData as $cycleData) {
-			$cycle = $this->getEntityFromData('AppBundle\Entity\Cycle', $cycleData, [
+			$cycle = $this->getEntityFromData('App\Entity\Cycle', $cycleData, [
 					'code',
 					'name',
 					'position',
@@ -419,7 +419,7 @@ class ImportStdCommand extends ContainerAwareCommand
 		$taboosData = $this->getDataFromFile($fileinfo);
 		foreach($taboosData as $tabooData) {
 			$tabooData['cards'] = json_encode($tabooData['cards']);
-			$taboo = $this->getEntityFromData('AppBundle\Entity\Taboo', $tabooData, [
+			$taboo = $this->getEntityFromData('App\Entity\Taboo', $tabooData, [
 					'code',
 					'name',
 					'date_start',
@@ -442,7 +442,7 @@ class ImportStdCommand extends ContainerAwareCommand
 
 		$packsData = $this->getDataFromFile($fileinfo);
 		foreach($packsData as $packData) {
-			$pack = $this->getEntityFromData('AppBundle\Entity\Pack', $packData, [
+			$pack = $this->getEntityFromData('App\Entity\Pack', $packData, [
 					'code',
 					'name',
 					'position',
@@ -469,7 +469,7 @@ class ImportStdCommand extends ContainerAwareCommand
 	protected function importCardsFromJsonData($cardsData) {
 		$result = [];
 		foreach($cardsData as $cardData) {
-			$card = $this->getEntityFromData('AppBundle\Entity\Card', $cardData, [
+			$card = $this->getEntityFromData('App\Entity\Card', $cardData, [
 					'code',
 					'position',
 					'quantity',
@@ -555,7 +555,7 @@ class ImportStdCommand extends ContainerAwareCommand
 		}
 		$code = str_replace("_encounter", "", $code);
 
-		$pack = $this->em->getRepository('AppBundle:Pack')->findOneBy(['code' => $code]);
+		$pack = $this->em->getRepository(\App\Entity\Pack::class)->findOneBy(['code' => $code]);
 		if(!$pack) throw new \Exception("Unable to find Pack [$code]");
 
 		$cardsData = $this->getDataFromFile($fileinfo);
@@ -689,7 +689,7 @@ class ImportStdCommand extends ContainerAwareCommand
 			// if we cant find it, try more complex methods just to check
 			// the only time this should work is if the existing name also has an _ meaning it was temporary.
 
-			if ($entityName == "AppBundle\Entity\Card"){
+			if ($entityName == "App\Entity\Card"){
 
 				if (isset($data['xp'])){
 					$entity = $this->em->getRepository($entityName)->findOneBy(['name' => $data['name'], 'type'=> $data['type_code'], 'xp' => $data['xp']]);
@@ -754,7 +754,7 @@ class ImportStdCommand extends ContainerAwareCommand
 		}
 
 		// special case for Card
-		if($entityName === 'AppBundle\Entity\Card') {
+		if($entityName === 'App\Entity\Card') {
 			if ($entity->getName()){
 				$entity->setRealName($entity->getName());
 			}
@@ -814,7 +814,7 @@ class ImportStdCommand extends ContainerAwareCommand
 		];
 
 		foreach($mandatoryKeys as $key) {
-			$this->copyKeyToEntity($card, 'AppBundle\Entity\Card', $data, $key, TRUE);
+			$this->copyKeyToEntity($card, 'App\Entity\Card', $data, $key, TRUE);
 		}
 	}
 
@@ -827,7 +827,7 @@ class ImportStdCommand extends ContainerAwareCommand
 		];
 
 		foreach($mandatoryKeys as $key) {
-			$this->copyKeyToEntity($card, 'AppBundle\Entity\Card', $data, $key, TRUE);
+			$this->copyKeyToEntity($card, 'App\Entity\Card', $data, $key, TRUE);
 		}
 	}
 
@@ -839,7 +839,7 @@ class ImportStdCommand extends ContainerAwareCommand
 		];
 
 		foreach($mandatoryKeys as $key) {
-			$this->copyKeyToEntity($card, 'AppBundle\Entity\Card', $data, $key, TRUE);
+			$this->copyKeyToEntity($card, 'App\Entity\Card', $data, $key, TRUE);
 		}
 	}
 
@@ -856,7 +856,7 @@ class ImportStdCommand extends ContainerAwareCommand
 		];
 
 		foreach($mandatoryKeys as $key) {
-			$this->copyKeyToEntity($card, 'AppBundle\Entity\Card', $data, $key, TRUE);
+			$this->copyKeyToEntity($card, 'App\Entity\Card', $data, $key, TRUE);
 		}
 	}
 
@@ -868,7 +868,7 @@ class ImportStdCommand extends ContainerAwareCommand
 		];
 
 		foreach($mandatoryKeys as $key) {
-			$this->copyKeyToEntity($card, 'AppBundle\Entity\Card', $data, $key, TRUE);
+			$this->copyKeyToEntity($card, 'App\Entity\Card', $data, $key, TRUE);
 		}
 	}
 
@@ -883,7 +883,7 @@ class ImportStdCommand extends ContainerAwareCommand
 		];
 
 		foreach($mandatoryKeys as $key) {
-			$this->copyKeyToEntity($card, 'AppBundle\Entity\Card', $data, $key, TRUE);
+			$this->copyKeyToEntity($card, 'App\Entity\Card', $data, $key, TRUE);
 		}
 	}
 
@@ -894,7 +894,7 @@ class ImportStdCommand extends ContainerAwareCommand
 		];
 
 		foreach($mandatoryKeys as $key) {
-			$this->copyKeyToEntity($card, 'AppBundle\Entity\Card', $data, $key, TRUE);
+			$this->copyKeyToEntity($card, 'App\Entity\Card', $data, $key, TRUE);
 		}
 	}
 
@@ -986,7 +986,7 @@ class ImportStdCommand extends ContainerAwareCommand
 	{
 		$this->collections[$entityShortName] = [];
 
-		$entities = $this->em->getRepository('AppBundle:'.$entityShortName)->findAll();
+		$entities = $this->em->getRepository('App\\Entity\\'.$entityShortName)->findAll();
 		//echo $entityShortName."\n";
 		foreach($entities as $entity) {
 			$this->collections[$entityShortName][$entity->getCode()] = $entity;

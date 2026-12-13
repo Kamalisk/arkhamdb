@@ -1,18 +1,17 @@
 <?php
-namespace AppBundle\Command;
+namespace App\Command;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Bundle\FrameworkBundle\Command\ContainerAwareCommand;
 use Symfony\Component\Filesystem\Filesystem;
 use Doctrine\ORM\EntityManager;
-use AppBundle\Entity\Cycle;
-use AppBundle\Entity\Pack;
-use AppBundle\Entity\Card;
+use App\Entity\Cycle;
+use App\Entity\Pack;
+use App\Entity\Card;
 use Symfony\Component\Console\Helper\ProgressBar;
-class ImportTransCommand extends ContainerAwareCommand
+class ImportTransCommand extends ContainerCommand
 {
 	/* @var $em EntityManager */
 	private $em;
@@ -36,10 +35,10 @@ class ImportTransCommand extends ContainerAwareCommand
 				'Path to the repository'
 		);
 	}
-	protected function execute(InputInterface $input, OutputInterface $output)
+	protected function execute(InputInterface $input, OutputInterface $output): int
 	{
 		ini_set('memory_limit','1024M');
-		$this->em = $this->getContainer()->get('doctrine')->getEntityManager();
+		$this->em = $this->getContainer()->get('doctrine')->getManager();
 		$this->output = $output;
 
 		$supported_locales = $this->getContainer()->getParameter('supported_locales');
@@ -58,18 +57,18 @@ class ImportTransCommand extends ContainerAwareCommand
 		foreach($locales as $locale)
 		{
 			if($locale === $default_locale) continue;
-			$output->writeln("Importing translations for <info>${locale}</info>");
+			$output->writeln("Importing translations for <info>{$locale}</info>");
 			foreach($things as $thing)
 			{
-				$output->writeln("Importing translations for <info>${thing}s</info> in <info>${locale}</info>");
-				$fileInfo = $this->getFileInfo("${path}/translations/${locale}", "${thing}s.json");
+				$output->writeln("Importing translations for <info>{$thing}s</info> in <info>{$locale}</info>");
+				$fileInfo = $this->getFileInfo("{$path}/translations/{$locale}", "{$thing}s.json");
 				$this->importThingsJsonFile($fileInfo, $locale, $thing);
 			}
 			$this->em->flush();
 
-			$fileSystemIterator = $this->getFileSystemIterator("${path}/translations/${locale}");
+			$fileSystemIterator = $this->getFileSystemIterator("{$path}/translations/{$locale}");
 
-			$output->writeln("Importing translations for <info>cards</info> in <info>${locale}</info>");
+			$output->writeln("Importing translations for <info>cards</info> in <info>{$locale}</info>");
 			foreach ($fileSystemIterator as $fileInfo)
 			{
 				$output->writeln("Importing translations for <info>cards</info> from <info>".$fileInfo->getFilename()."</info>");
@@ -78,11 +77,11 @@ class ImportTransCommand extends ContainerAwareCommand
 
 			$this->em->flush();
 
-			$dupes = $this->em->getRepository('AppBundle:Card')->findByDuplicateOf();
+			$dupes = $this->em->getRepository(\App\Entity\Card::class)->findByDuplicateOf();
 			foreach($dupes as $dupe) {
 				$cardDupe = $dupe->getDuplicateOf()->serialize();
 				$cardDupe['code'] = $dupe->getCode();
-				$this->updateEntityFromData($locale, 'AppBundle\Entity\Card', $cardDupe, [
+				$this->updateEntityFromData($locale, 'App\Entity\Card', $cardDupe, [
 						'code',
 						'name'
 				], [
@@ -101,6 +100,8 @@ class ImportTransCommand extends ContainerAwareCommand
 
 			$this->em->flush();
 		}
+
+		return 0;
 	}
 
 	protected function importThingsJsonFile(\SplFileInfo $fileinfo, $locale, $thing)
@@ -112,7 +113,7 @@ class ImportTransCommand extends ContainerAwareCommand
 
 		foreach($list as $data)
 		{
-			$this->updateEntityFromData($locale, 'AppBundle\\Entity\\'.ucfirst($thing), $data, [
+			$this->updateEntityFromData($locale, 'App\\Entity\\'.ucfirst($thing), $data, [
 					'code',
 					'name'
 			], []);
@@ -135,7 +136,7 @@ class ImportTransCommand extends ContainerAwareCommand
 		{
 			$progress->advance();
 
-			$this->updateEntityFromData($locale, 'AppBundle\Entity\Card', $cardData, [
+			$this->updateEntityFromData($locale, 'App\Entity\Card', $cardData, [
 					'code',
 					'name'
 			], [
@@ -225,7 +226,7 @@ class ImportTransCommand extends ContainerAwareCommand
 
 		$entity = $this->em->getRepository($entityName)->findOneBy(['code' => $data['code']]);
 		if(!$entity) {
-			throw new \Exception("Cannot find entity [${data['code']}]");
+			throw new \Exception("Cannot find entity [{$data['code']}]");
 		}
 		$entity->setTranslatableLocale($locale);
 		$this->em->refresh($entity);

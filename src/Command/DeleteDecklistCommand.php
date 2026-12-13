@@ -1,14 +1,13 @@
 <?php
 
-namespace AppBundle\Command;
+namespace App\Command;
 
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Bundle\FrameworkBundle\Command\ContainerAwareCommand;
 
-class DeleteDecklistCommand extends ContainerAwareCommand
+class DeleteDecklistCommand extends ContainerCommand
 {
 
 	protected function configure()
@@ -24,26 +23,26 @@ class DeleteDecklistCommand extends ContainerAwareCommand
 		;
 	}
 
-	protected function execute(InputInterface $input, OutputInterface $output)
+	protected function execute(InputInterface $input, OutputInterface $output): int
 	{
 		$em = $this->getContainer()->get('doctrine')->getManager();
 		
 		$decklist_id = $input->getArgument('decklist_id');
-		$decklist = $em->getRepository('AppBundle:Decklist')->find($decklist_id);
+		$decklist = $em->getRepository(\App\Entity\Decklist::class)->find($decklist_id);
 		
-		$successors = $em->getRepository('AppBundle:Decklist')->findBy(array(
+		$successors = $em->getRepository(\App\Entity\Decklist::class)->findBy(array(
 				'precedent' => $decklist
 		));
 		foreach($successors as $successor) {
-			/* @var $successor \AppBundle\Entity\Decklist */
+			/* @var $successor \App\Entity\Decklist */
 			$successor->setPrecedent(null);
 		}
 		
-		$children = $em->getRepository('AppBundle:Deck')->findBy(array(
+		$children = $em->getRepository(\App\Entity\Deck::class)->findBy(array(
 				'parent' => $decklist
 		));
 		foreach($children as $child) {
-			/* @var $child \AppBundle\Entity\Deck */
+			/* @var $child \App\Entity\Deck */
 			$child->setParent(null);
 		}
 		
@@ -52,5 +51,7 @@ class DeleteDecklistCommand extends ContainerAwareCommand
 		$em->flush();
 		
 		$output->writeln("Decklist deleted");
+
+		return 0;
 	}
 }

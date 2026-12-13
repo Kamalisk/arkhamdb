@@ -1,13 +1,12 @@
 <?php
 
-namespace AppBundle\Command;
+namespace App\Command;
 
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Bundle\FrameworkBundle\Command\ContainerAwareCommand;
 
-class DeleteInactiveCommand extends ContainerAwareCommand
+class DeleteInactiveCommand extends ContainerCommand
 {
 
     protected function configure()
@@ -18,16 +17,16 @@ class DeleteInactiveCommand extends ContainerAwareCommand
         ;
     }
 
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $em = $this->getContainer()->get('doctrine')->getManager();
         $limit = new \DateTime();
         $limit->sub(new \DateInterval('PT48H'));
         $count = 0;
 
-        $users = $em->getRepository('AppBundle:User')->findBy(array('enabled' => false));
+        $users = $em->getRepository(\App\Entity\User::class)->findBy(array('enabled' => false));
         foreach($users as $user) {
-            /* @var $user AppBundle\Entity\User */
+            /* @var $user App\Entity\User */
             if($user->getDateCreation() < $limit) {
                 $count++;
                 $em->remove($user);
@@ -35,5 +34,7 @@ class DeleteInactiveCommand extends ContainerAwareCommand
         }
         $em->flush();
         $output->writeln(date('c') . " Delete $count inactive users.");
-    }
+
+		return 0;
+	}
 }

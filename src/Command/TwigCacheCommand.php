@@ -1,16 +1,15 @@
 <?php
 
-namespace AppBundle\Command;
+namespace App\Command;
 
 use Symfony\Component\Console\Command\Command; 
-use Symfony\Bundle\FrameworkBundle\Command\ContainerAwareCommand;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Output\Output;
 
-class TwigCacheCommand extends ContainerAwareCommand
+class TwigCacheCommand extends ContainerCommand
 {
 
     public function configure()
@@ -21,7 +20,7 @@ class TwigCacheCommand extends ContainerAwareCommand
         ->addArgument(
             'names',
             InputArgument::IS_ARRAY,
-               'Example AppBundle:Default:footer.html.twig',
+               'Example Default/footer.html.twig',
                 null
         )->addOption('clear','c', InputOption::VALUE_NONE, 'delete cache files' );
     }
@@ -30,7 +29,7 @@ class TwigCacheCommand extends ContainerAwareCommand
         $output->writeln($text);
     }
 
-    public function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
 
         $environment = $this->getContainer()->get('twig');
@@ -52,7 +51,8 @@ class TwigCacheCommand extends ContainerAwareCommand
 
         foreach ($names as $name) {
 
-            $fileName = $environment->getCacheFilename($name);
+            // Twig 3 has no getCacheFilename(); ask the cache for the key instead
+            $fileName = (string) $environment->getCache(false)->generateKey($name, $environment->getTemplateClass($name));
 
             if (file_exists($fileName)) {
                 $action($fileName);
@@ -62,5 +62,7 @@ class TwigCacheCommand extends ContainerAwareCommand
             $this->write($output, $actionName.' '.$name."\ncacheFile: ".$fileName);
         }
         $this->write($output, 'Done');
-    }
+
+		return 0;
+	}
 }
