@@ -1,13 +1,13 @@
 remind_email:
     path:     /remind/{username}
     defaults:
-        _controller: AppBundle:User:remind
+        _controller: App\Controller\UserController::remindAction
 
 user_profile_public:
     path: /profile/{user_id}/{user_name}/{page}
     methods: [GET]
     defaults:
-        _controller: AppBundle:User:publicProfile
+        _controller: App\Controller\UserController::publicProfileAction
         page: 1
     requirements:
         user_id: \d+
@@ -16,42 +16,42 @@ user_profile_edit:
     path: /profile_edit
     methods: [GET]
     defaults:
-        _controller: AppBundle:User:editProfile
+        _controller: App\Controller\UserController::editProfileAction
 
 user_profile_save:
     path: /profile_save
     methods: [POST]
     defaults:
-        _controller: AppBundle:User:saveProfile
+        _controller: App\Controller\UserController::saveProfileAction
 
 decklist_favorite:
     path: /favorite
     methods: [POST]
     defaults:
-        _controller: AppBundle:Social:favorite
+        _controller: App\Controller\SocialController::favoriteAction
 
 decklist_like:
     path: /like
     methods: [POST]
     defaults:
-        _controller: AppBundle:Social:vote
+        _controller: App\Controller\SocialController::voteAction
 
 decklist_comment:
     path: /comment
     methods: [POST]
     defaults:
-        _controller: AppBundle:Social:comment
+        _controller: App\Controller\SocialController::commentAction
 
 decklist_comment_hide:
     path: /hidecomment/{comment_id}/{hidden}
     methods: [POST]
     defaults:
-        _controller: AppBundle:Social:hidecomment
+        _controller: App\Controller\SocialController::hidecommentAction
 
 card_reviews_list_byauthor:
     path: /reviews/{user_id}/{page}
     defaults:
-        _controller: AppBundle:Review:byauthor
+        _controller: App\Controller\ReviewController::byauthorAction
         page: 1
     requirements:
         page: \d+

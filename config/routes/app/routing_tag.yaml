@@ -3,16 +3,16 @@ tag_add:
     path: /add
     methods: [POST]
     defaults:
-        _controller: AppBundle:Tag:add
+        _controller: App\Controller\TagController::addAction
 
 tag_remove:
     path: /remove
     methods: [POST]
     defaults:
-        _controller: AppBundle:Tag:remove
+        _controller: App\Controller\TagController::removeAction
 
 tag_clear:
     path: /clear
     methods: [POST]
     defaults:
-        _controller: AppBundle:Tag:clear
+        _controller: App\Controller\TagController::clearAction

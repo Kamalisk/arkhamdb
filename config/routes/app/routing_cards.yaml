@@ -2,7 +2,7 @@
 cards_list:
     path: /set/{pack_code}/{view}/{decks}/{sort}/{page}
     defaults:
-        _controller: AppBundle:Search:list
+        _controller: App\Controller\SearchController::listAction
         view: list
         decks: all
         sort: set
@@ -11,12 +11,12 @@ cards_list:
 cards_zoom:
     path: /card/{card_code}
     defaults:
-        _controller: AppBundle:Search:zoom
+        _controller: App\Controller\SearchController::zoomAction
 
 cards_cycle:
     path: /cycle/{cycle_code}/{view}/{decks}/{sort}/{page}
     defaults:
-        _controller: AppBundle:Search:cycle
+        _controller: App\Controller\SearchController::cycleAction
         view: list
         decks: all
         sort: faction
@@ -25,14 +25,14 @@ cards_cycle:
 cards_search:
     path: /search
     defaults:
-        _controller: AppBundle:Search:form
+        _controller: App\Controller\SearchController::formAction
 
 cards_find:
     path: /find
     defaults:
-        _controller: AppBundle:Search:find
+        _controller: App\Controller\SearchController::findAction
 
 cards_processSearchForm:
     path: /process
     defaults:
-        _controller: AppBundle:Search:process
+        _controller: App\Controller\SearchController::processAction

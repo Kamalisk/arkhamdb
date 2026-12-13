@@ -2,19 +2,19 @@ api_packs:
     path: /packs/
     methods: [GET]
     defaults:
-        _controller: AppBundle:Api:listPacks
+        _controller: App\Controller\ApiController::listPacksAction
 
 api_factions:
     path: /factions/
     methods: [GET]
     defaults:
-        _controller: AppBundle:Api:listFactions
+        _controller: App\Controller\ApiController::listFactionsAction
 
 api_card:
     path: /card/{card_code}.{_format}
     methods: [GET]
     defaults:
-        _controller: AppBundle:Api:getCard
+        _controller: App\Controller\ApiController::getCardAction
         _format: json
     requirements:
         _format: json
@@ -23,7 +23,7 @@ api_faq:
     path: /faq/{card_code}.{_format}
     methods: [GET]
     defaults:
-        _controller: AppBundle:Api:getFaq
+        _controller: App\Controller\ApiController::getFaqAction
         _format: json
     requirements:
         _format: json
@@ -32,19 +32,19 @@ api_cards:
     path: /cards/
     methods: [GET]
     defaults:
-        _controller: AppBundle:Api:listCards
+        _controller: App\Controller\ApiController::listCardsAction
 
 api_taboos:
     path: /taboos/
     methods: [GET]
     defaults:
-        _controller: AppBundle:Api:listTaboos
+        _controller: App\Controller\ApiController::listTaboosAction
 
 api_cards_pack:
     path: /cards/{pack_code}.{_format}
     methods: [GET]
     defaults:
-        _controller: AppBundle:Api:listCardsByPack
+        _controller: App\Controller\ApiController::listCardsByPackAction
         _format: json
     requirements:
         _format: json|xml|xlsx|xls
@@ -53,7 +53,7 @@ api_decklist:
     path: /decklist/{decklist_id}.{_format}
     methods: [GET]
     defaults:
-        _controller: AppBundle:Api:getDecklist
+        _controller: App\Controller\ApiController::getDecklistAction
         _format: json
     requirements:
         _format: json
@@ -63,7 +63,7 @@ api_decklists_by_date:
     path: /decklists/by_date/{date}.{_format}
     methods: [GET]
     defaults:
-        _controller: AppBundle:Api:listDecklistsByDate
+        _controller: App\Controller\ApiController::listDecklistsByDateAction
         _format: json
     requirements:
         _format: json
@@ -73,7 +73,7 @@ api_public_deck:
     path: /deck/{deck_id}.{_format}
     methods: [GET]
     defaults:
-        _controller: AppBundle:Api:getPublicDeck
+        _controller: App\Controller\ApiController::getPublicDeckAction
         _format: json
     requirements:
         _format: json
@@ -82,4 +82,4 @@ api_public_deck:
 user_info:
     path: /user/info
     defaults:
-        _controller: AppBundle:User:info
+        _controller: App\Controller\UserController::infoAction

@@ -1,15 +1,15 @@
 # these routes are available to anybody
 AppBundle_api_public:
-    resource: "@AppBundle/Resources/config/routing/api/routing_api_public.yml"
+    resource: "api/routing_api_public.yaml"
     prefix:   /public
 
 # these routes are available to users with an OAuth2 access_token
 AppBundle_api_oauth2:
-    resource: "@AppBundle/Resources/config/routing/api/routing_api_oauth2.yml"
+    resource: "api/routing_api_oauth2.yaml"
     prefix:   /oauth2
 
 api_intro:
     path: /
     defaults:
-        _controller: AppBundle:Default:apiIntro
+        _controller: App\Controller\DefaultController::apiIntroAction
     
