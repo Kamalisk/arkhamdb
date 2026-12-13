@@ -71,3 +71,18 @@ fos_user_resetting_reset:
     path: /resetting/reset/{token}
     methods: [GET, POST]
     controller: App\Controller\ResettingController::resetAction
+
+fos_user_profile_show:
+    path: /profile/
+    methods: [GET]
+    controller: App\Controller\ProfileController::showAction
+
+fos_user_profile_edit:
+    path: /profile/edit
+    methods: [GET, POST]
+    controller: App\Controller\ProfileController::editAction
+
+fos_user_change_password:
+    path: /profile/change-password
+    methods: [GET, POST]
+    controller: App\Controller\ProfileController::changePasswordAction
