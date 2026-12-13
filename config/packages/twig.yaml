@@ -12,6 +12,7 @@ twig:
         google_analytics_tracking_code: '%google_analytics_tracking_code%'
         google_adsense_client: '%google_adsense_client%'
         google_adsense_slot: '%google_adsense_slot%'
+        captcha_site_key: '%captcha_site_key%'
 
 when@test:
     twig:

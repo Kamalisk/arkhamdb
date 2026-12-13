@@ -37,6 +37,7 @@ parameters:
     email_sender_address: '%env(EMAIL_SENDER_ADDRESS)%'
     email_sender_name: '%env(EMAIL_SENDER_NAME)%'
     captcha: '%env(CAPTCHA_SECRET)%'
+    captcha_site_key: '%env(CAPTCHA_SITE_KEY)%'
     google_analytics_tracking_code: '%env(GOOGLE_ANALYTICS_TRACKING_CODE)%'
     google_adsense_client: '%env(GOOGLE_ADSENSE_CLIENT)%'
     google_adsense_slot: '%env(GOOGLE_ADSENSE_SLOT)%'

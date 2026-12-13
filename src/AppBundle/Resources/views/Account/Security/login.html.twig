@@ -1,4 +1,4 @@
-{% extends "FOSUserBundle::layout.html.twig" %}
+{% extends "Account/layout.html.twig" %}
 
 {% trans_default_domain 'FOSUserBundle' %}
 
@@ -16,7 +16,7 @@ Login
 {% endif %}
 
 <form action="{{ path("fos_user_security_check") }}" method="post">
-	<input type="hidden" name="_csrf_token" value="{{ csrf_token }}" />
+	<input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}" />
 
     <div class="form-group">
 		<label for="username">{{ 'security.login.username'|trans }}</label>

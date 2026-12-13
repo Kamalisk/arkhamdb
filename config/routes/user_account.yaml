@@ -1,0 +1,26 @@
+# Login, registration, password reset and profile pages. Route names and
+# paths are the ones FOSUserBundle used on the 3.4 site, so links in emails,
+# templates and the JS (Routing.generate) keep working.
+
+fos_user_security_login:
+    path: /login
+    methods: [GET, POST]
+    controller: App\Controller\SecurityController::loginAction
+
+fos_user_security_check:
+    path: /login_check
+    methods: [POST]
+    controller: App\Controller\SecurityController::checkAction
+
+fos_user_security_logout:
+    path: /logout
+    methods: [GET, POST]
+    controller: App\Controller\SecurityController::logoutAction
+
+oauth_server_auth_login:
+    path: /oauth/v2/auth_login
+    controller: App\Controller\SecurityController::oauthLoginAction
+
+oauth_server_auth_login_check:
+    path: /oauth/v2/auth_login_check
+    controller: App\Controller\SecurityController::checkAction

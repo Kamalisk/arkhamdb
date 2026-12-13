@@ -2,4 +2,7 @@ framework:
     default_locale: en
     translator:
         default_path: '%kernel.project_dir%/translations'
+        # The 3.4 translations, until they move to translations/ in Phase 4.
+        paths:
+            - '%kernel.project_dir%/src/AppBundle/Resources/translations'
         providers:

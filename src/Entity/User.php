@@ -2,20 +2,26 @@
 
 namespace App\Entity;
 
+use App\Repository\UserRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Gedmo\Mapping\Annotation as Gedmo;
+use Symfony\Component\Security\Core\User\LegacyPasswordAuthenticatedUserInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
 
 /**
  * User
  */
-#[ORM\Entity()]
+#[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\Table(name: 'user')]
-class User
+class User implements UserInterface, LegacyPasswordAuthenticatedUserInterface
 {
     // ------------------------------------------------------------------
     // Columns and accessors that used to come from FOSUserBundle's
-    // Model\User. Kept 1:1 with the existing `user` table. The security
-    // side (UserInterface, password hashing, canonicalisation) is Phase 3.
+    // Model\User. Kept 1:1 with the existing `user` table.
+    //
+    // Canonical username/email are what logins and uniqueness checks use;
+    // setUsername()/setEmail() keep them in step, as FOSUser's
+    // UserManager::updateCanonicalFields() did.
     // ------------------------------------------------------------------
 
     const ROLE_DEFAULT = 'ROLE_USER';
@@ -62,18 +68,19 @@ class User
 
     public function getId() { return $this->id; }
     public function getUsername() { return $this->username; }
-    public function setUsername($username) { $this->username = $username; return $this; }
+    public function setUsername($username) { $this->username = $username; $this->usernameCanonical = self::canonicalize($username); return $this; }
     public function getUsernameCanonical() { return $this->usernameCanonical; }
     public function setUsernameCanonical($usernameCanonical) { $this->usernameCanonical = $usernameCanonical; return $this; }
     public function getEmail() { return $this->email; }
-    public function setEmail($email) { $this->email = $email; return $this; }
+    public function setEmail($email) { $this->email = $email; $this->emailCanonical = self::canonicalize($email); return $this; }
     public function getEmailCanonical() { return $this->emailCanonical; }
     public function setEmailCanonical($emailCanonical) { $this->emailCanonical = $emailCanonical; return $this; }
     public function isEnabled() { return $this->enabled; }
     public function setEnabled($boolean) { $this->enabled = (bool) $boolean; return $this; }
-    public function getSalt() { return $this->salt; }
+    /** Only set on accounts still using the old sha512 hash. */
+    public function getSalt(): ?string { return $this->salt; }
     public function setSalt($salt) { $this->salt = $salt; return $this; }
-    public function getPassword() { return $this->password; }
+    public function getPassword(): ?string { return $this->password; }
     public function setPassword($password) { $this->password = $password; return $this; }
     public function getLastLogin() { return $this->lastLogin; }
     public function setLastLogin(?\DateTime $time = null) { $this->lastLogin = $time; return $this; }
@@ -87,7 +94,7 @@ class User
             && $this->passwordRequestedAt->getTimestamp() + $ttl > time();
     }
 
-    public function getRoles()
+    public function getRoles(): array
     {
         $roles = $this->roles;
         $roles[] = static::ROLE_DEFAULT;
@@ -116,6 +123,24 @@ class User
     }
     public function isSuperAdmin() { return $this->hasRole(static::ROLE_SUPER_ADMIN); }
     public function __toString() { return (string) $this->getUsername(); }
+
+    public function getUserIdentifier(): string { return (string) $this->username; }
+
+    #[\Deprecated]
+    public function eraseCredentials(): void {}
+
+    /** Same as FOSUser's Canonicalizer. */
+    public static function canonicalize(?string $string): ?string
+    {
+        if (null === $string) {
+            return null;
+        }
+        $encoding = mb_detect_encoding($string);
+
+        return $encoding
+            ? mb_convert_case($string, MB_CASE_LOWER, $encoding)
+            : mb_convert_case($string, MB_CASE_LOWER);
+    }
 
     // ------------------------------------------------------------------
 	public function getMaxNbDecks()
