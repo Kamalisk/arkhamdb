@@ -2,9 +2,8 @@
 {% import "macros.html.twig" as macros %}
 
 {% block javascripts %}
-	{% javascripts '@AppBundle/Resources/public/js/ui.deckedit.js' '@AppBundle/Resources/public/js/app.suggestions.js' %}
-	<script src="{{ asset_url }}"></script>
-	{% endjavascripts %}
+	<script src="{{ asset('js/ui.deckedit.js') }}"></script>
+	<script src="{{ asset('js/app.suggestions.js') }}"></script>
 	<script type="text/javascript">
 	var slot_names = {
 		'Accessory': '{% trans %}Accessory{% endtrans %}',

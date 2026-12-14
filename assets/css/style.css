@@ -647,7 +647,7 @@ div.site-slogan {
 }
 
 .icon-guardian, .icon-mystic, .icon-seeker, .icon-rogue, .icon-survivor {
-	background-image : url("/bundles/app/images/factions/guardian.png");
+	background-image : url("../images/factions/guardian.png");
 	background-repeat : no-repeat;
 	width : 16px;
 	height : 16px;
@@ -656,16 +656,16 @@ div.site-slogan {
 	margin-top: 1px;
 }
 .icon-mystic {
-	background-image : url("/bundles/app/images/factions/mystic.png");
+	background-image : url("../images/factions/mystic.png");
 }
 .icon-seeker {
-	background-image : url("/bundles/app/images/factions/seeker.png");
+	background-image : url("../images/factions/seeker.png");
 }
 .icon-rogue {
-	background-image : url("/bundles/app/images/factions/rogue.png");
+	background-image : url("../images/factions/rogue.png");
 }
 .icon-survivor {
-	background-image : url("/bundles/app/images/factions/survivor.png");
+	background-image : url("../images/factions/survivor.png");
 	margin-top: -1px;
 }
 .icon-big {

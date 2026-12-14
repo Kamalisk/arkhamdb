@@ -129,7 +129,6 @@
 
 .spoiler img {
 
-	filter: url(blur.svg#blur);
 	-webkit-filter: blur(3px);
 	filter: blur(3px);
 	filter:progid:DXImageTransform.Microsoft.Blur(PixelRadius='3');

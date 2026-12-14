@@ -2,9 +2,7 @@
 {% import "macros.html.twig" as macros %}
 
 {% block javascripts %}
-	{% javascripts '@AppBundle/Resources/public/js/ui.decks.js' %}
-	<script src="{{ asset_url }}"></script>
-	{% endjavascripts %}
+	<script src="{{ asset('js/ui.decks.js') }}"></script>
 {% endblock %}
 
 {% block body %}

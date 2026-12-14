@@ -2,9 +2,8 @@
 {% import "macros.html.twig" as macros %}
 
 {% block javascripts %}
-	{% javascripts '@AppBundle/Resources/public/js/ui.decklist.js' '@AppBundle/Resources/public/js/app.deck_upgrades.js' %}
-	<script src="{{ asset_url }}"></script>
-	{% endjavascripts %}
+	<script src="{{ asset('js/ui.decklist.js') }}"></script>
+	<script src="{{ asset('js/app.deck_upgrades.js') }}"></script>
 	<script type="text/javascript">
 	var Commenters = {{ commenters|json_encode|raw }};
 	app.deck.init({{ decklist|json_encode|raw }});

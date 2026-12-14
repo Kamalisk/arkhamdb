@@ -34,14 +34,10 @@
 		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.4.0/css/font-awesome.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/qtip2/2.1.1/jquery.qtip.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-markdown/2.9.0/css/bootstrap-markdown.min.css">
-    {% stylesheets filter="cssrewrite,scssphp" output="css/app.css"
-    	'bundles/app/css/bootstrap.css'
-    	'bundles/app/css/style.css'
-    	'bundles/app/css/icons.css'
-      'bundles/app/css/languages.css'
-    %}
-    <link rel="stylesheet" href="{{ asset_url }}" />
-	{% endstylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/bootstrap.css') }}" />
+    <link rel="stylesheet" href="{{ asset('css/style.css') }}" />
+    <link rel="stylesheet" href="{{ asset('css/icons.css') }}" />
+    <link rel="stylesheet" href="{{ asset('css/languages.css') }}" />
 	<!--[if lt IE 9]>
       <script src="//cdnjs.cloudflare.com/ajax/libs/html5shiv/3.7/html5shiv.js"></script>
       <script src="//cdnjs.cloudflare.com/ajax/libs/respond.js/1.4.2/respond.js"></script>
@@ -190,30 +186,26 @@
 	});
     </script>
 
-	{% javascripts filter="?jsqueeze" output="js/app.js"
-		'@AppBundle/Resources/public/js/bootstrap.js'
-		'@AppBundle/Resources/public/js/fdb-all.min.js'
-		'@AppBundle/Resources/public/js/jquery.toc.min.js'
-		'@AppBundle/Resources/public/js/purify.min.js'
-		'@AppBundle/Resources/public/js/app.data.js'
-		'@AppBundle/Resources/public/js/app.format.js'
-		'@AppBundle/Resources/public/js/app.tip.js'
-		'@AppBundle/Resources/public/js/app.card_modal.js'
-		'@AppBundle/Resources/public/js/app.user.js'
-		'@AppBundle/Resources/public/js/app.binomial.js'
-		'@AppBundle/Resources/public/js/app.hypergeometric.js'
-		'@AppBundle/Resources/public/js/app.draw_simulator.js'
-		'@AppBundle/Resources/public/js/app.textcomplete.js'
-		'@AppBundle/Resources/public/js/app.markdown.js'
-		'@AppBundle/Resources/public/js/app.smart_filter.js'
-		'@AppBundle/Resources/public/js/app.deck.js'
-		'@AppBundle/Resources/public/js/app.diff.js'
-		'@AppBundle/Resources/public/js/app.deck_history.js'
-		'@AppBundle/Resources/public/js/app.deck_charts.js'
-		'@AppBundle/Resources/public/js/app.ui.js'
-	%}
-	<script src="{{ asset_url }}"></script>
-	{% endjavascripts %}
+	<script src="{{ asset('js/bootstrap.js') }}"></script>
+	<script src="{{ asset('js/fdb-all.min.js') }}"></script>
+	<script src="{{ asset('js/jquery.toc.min.js') }}"></script>
+	<script src="{{ asset('js/purify.min.js') }}"></script>
+	<script src="{{ asset('js/app.data.js') }}"></script>
+	<script src="{{ asset('js/app.format.js') }}"></script>
+	<script src="{{ asset('js/app.tip.js') }}"></script>
+	<script src="{{ asset('js/app.card_modal.js') }}"></script>
+	<script src="{{ asset('js/app.user.js') }}"></script>
+	<script src="{{ asset('js/app.binomial.js') }}"></script>
+	<script src="{{ asset('js/app.hypergeometric.js') }}"></script>
+	<script src="{{ asset('js/app.draw_simulator.js') }}"></script>
+	<script src="{{ asset('js/app.textcomplete.js') }}"></script>
+	<script src="{{ asset('js/app.markdown.js') }}"></script>
+	<script src="{{ asset('js/app.smart_filter.js') }}"></script>
+	<script src="{{ asset('js/app.deck.js') }}"></script>
+	<script src="{{ asset('js/app.diff.js') }}"></script>
+	<script src="{{ asset('js/app.deck_history.js') }}"></script>
+	<script src="{{ asset('js/app.deck_charts.js') }}"></script>
+	<script src="{{ asset('js/app.ui.js') }}"></script>
 
 	{% block javascripts %}{% endblock %}
     </body>

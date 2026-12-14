@@ -1,9 +1,7 @@
 {% extends 'layout.html.twig' %}
 
 {% block javascripts %}
-    {% javascripts '@AppBundle/Resources/public/js/ui.collection.js' %}
-        <script src="{{ asset_url }}"></script>
-    {% endjavascripts %}
+    <script src="{{ asset('js/ui.collection.js') }}"></script>
 
     {% if reloaduser %}
         <script type="text/javascript">
