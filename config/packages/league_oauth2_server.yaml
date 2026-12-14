@@ -1,18 +1,36 @@
+# OAuth2 server for third-party apps (/oauth/v2/auth, /oauth/v2/token,
+# API under /api/oauth2). Replaces FOSOAuthServerBundle; existing clients
+# are copied with app:oauth:import-fos-clients.
 league_oauth2_server:
     authorization_server:
         private_key: '%env(resolve:OAUTH_PRIVATE_KEY)%'
         private_key_passphrase: '%env(resolve:OAUTH_PASSPHRASE)%'
         encryption_key: '%env(resolve:OAUTH_ENCRYPTION_KEY)%'
+        # Same lifetimes as FOSOAuthServerBundle's defaults on the 3.4 site.
+        access_token_ttl: PT1H
+        refresh_token_ttl: P14D
+        auth_code_ttl: PT30S
+        # Authorization code, refresh token and client credentials grants are
+        # on; password and implicit are off, as in league's defaults.
+        # app:oauth:import-fos-clients reports clients that used them.
+        enable_password_grant: '%oauth_enable_password_grant%'
+        enable_implicit_grant: '%oauth_enable_implicit_grant%'
     resource_server:
         public_key: '%env(resolve:OAUTH_PUBLIC_KEY)%'
+    # FOSOAuthServer had no scopes: everything a token allows is the
+    # deck and collection API, described on the authorization page.
     scopes:
-        available: ['email']
-        default: ['email']
+        available: ['decks']
+        default: ['decks']
     persistence:
         # The default 'oauth2_' prefix would clash with the 3.4 site's
         # FOSOAuthServer tables (oauth2_client, oauth2_access_token, ...).
         doctrine:
             table_prefix: league_oauth2_
+
+parameters:
+    oauth_enable_password_grant: false
+    oauth_enable_implicit_grant: false
 
 when@test:
     league_oauth2_server:

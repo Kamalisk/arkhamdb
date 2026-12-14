@@ -45,6 +45,8 @@ security:
         api_oauth2:
             pattern: ^/api/oauth2
             stateless: true
+            provider: app_users
+            oauth2: true
 
         main:
             pattern: ^/
@@ -63,8 +65,12 @@ security:
                 lifetime: 31536000 # 365 days
                 path: /
 
-    # Same rules as the 3.4 site. Only the first matching rule applies.
+    # Same rules as the 3.4 site, plus login for the OAuth authorization
+    # page (FOSOAuthServer's controller required it itself). Only the first
+    # matching rule applies.
     access_control:
+        - { path: ^/oauth/v2/auth_login, roles: PUBLIC_ACCESS }
+        - { path: ^/oauth/v2/auth$, roles: ROLE_USER }
         - { path: ^/login$, roles: PUBLIC_ACCESS }
         - { path: ^/register, roles: PUBLIC_ACCESS }
         - { path: ^/resetting, roles: PUBLIC_ACCESS }

@@ -1,4 +1,4 @@
-{% extends 'AppBundle::layout.html.twig' %}
+{% extends 'layout.html.twig' %}
 
 {% block navbar %}{% endblock %}
 
@@ -21,15 +21,11 @@
                         </ul>
                         <p>Would you like to approve this access?</p>
 
-						{{ form_start(form, {method: 'POST', action: path('fos_oauth_server_authorize'), label_attr: {class: 'fos_oauth_server_authorize'} }) }}
-                            <input class="btn btn-primary" type="submit" name="accepted" value="{{ 'authorize.accept'|trans({}, 'FOSOAuthServerBundle') }}" />
-                            <input class="btn btn-default"  type="submit" name="rejected" value="{{ 'authorize.reject'|trans({}, 'FOSOAuthServerBundle') }}" />
-                            {{ form_row(form.client_id) }}
-                            {{ form_row(form.response_type) }}
-                            {{ form_row(form.redirect_uri) }}
-                            {{ form_row(form.state) }}
-                            {{ form_row(form.scope) }}
-                        {{ form_end(form) }}
+						<form method="post" action="{{ app.request.uri }}" class="fos_oauth_server_authorize">
+						    <input type="hidden" name="_csrf_token" value="{{ csrf_token(csrf_token_id) }}" />
+						    <input class="btn btn-primary" type="submit" name="accepted" value="{{ 'authorize.accept'|trans({}, 'FOSOAuthServerBundle') }}" />
+						    <input class="btn btn-default"  type="submit" name="rejected" value="{{ 'authorize.reject'|trans({}, 'FOSOAuthServerBundle') }}" />
+						</form>
 					</div>
 				</div>
 			</div>
