@@ -1,4 +1,4 @@
-{% extends 'AppBundle::layout.html.twig' %}
+{% extends 'layout.html.twig' %}
 
 {% block body %}
 
@@ -21,7 +21,7 @@
 		<button type="button" class="btn btn-default btn-lg" onclick="$('#archiveModal').modal('show')"><span class="fa fa-upload"></span> Upload archive</a>
 </div>
 
-{% include 'AppBundle:Modale:file.html.twig' %}
-{% include 'AppBundle:Modale:archive.html.twig' %}
+{% include 'Modale/file.html.twig' %}
+{% include 'Modale/archive.html.twig' %}
 
 {% endblock %}

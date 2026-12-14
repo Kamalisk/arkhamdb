@@ -1,5 +1,5 @@
-{% extends 'AppBundle::layout.html.twig' %}
-{% import "AppBundle::macros.html.twig" as macros %}
+{% extends 'layout.html.twig' %}
+{% import "macros.html.twig" as macros %}
 
 {% block javascripts %}
 	{% javascripts '@AppBundle/Resources/public/js/app.deckinit.js' %}
@@ -111,7 +111,7 @@
 			<h3><span id="filter_title">All</span> Investigators</h3>
 				<div id="investigator_divs" style="display: flex; align-items: stretch; flex-wrap: wrap; justify-content: left;">
 					{% for investigator in investigators %}
-						{% include 'AppBundle:Builder:initbuild-investigator.html.twig' %}
+						{% include 'Builder/initbuild-investigator.html.twig' %}
 					{% endfor %}
 				</div>
 			</div>

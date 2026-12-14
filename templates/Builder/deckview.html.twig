@@ -1,5 +1,5 @@
-{% extends 'AppBundle::layout.html.twig' %}
-{% import "AppBundle::macros.html.twig" as macros %}
+{% extends 'layout.html.twig' %}
+{% import "macros.html.twig" as macros %}
 
 {% block javascripts %}
 	{% javascripts '@AppBundle/Resources/public/js/ui.deckview.js' %}
@@ -147,8 +147,8 @@
 			</div>
 			<!-- Description -->
 
-			{% include 'AppBundle:Builder:deck-charts.html.twig' %}
-			{% include 'AppBundle:Builder:draw-simulator.html.twig' %}
+			{% include 'Builder/deck-charts.html.twig' %}
+			{% include 'Builder/draw-simulator.html.twig' %}
 
 			<!-- Published decklists Table -->
 			<table class="table table-condensed" id="table-predecessor">
@@ -173,9 +173,9 @@
 	</div><!-- .row -->
 </div><!-- .container -->
 
-{% include 'AppBundle:Modale:odds.html.twig' %}
-{% include 'AppBundle:Modale:delete.html.twig' %}
-{% include 'AppBundle:Modale:upgrade.html.twig' %}
-{% include 'AppBundle:Modale:export.html.twig' %}
+{% include 'Modale/odds.html.twig' %}
+{% include 'Modale/delete.html.twig' %}
+{% include 'Modale/upgrade.html.twig' %}
+{% include 'Modale/export.html.twig' %}
 
 {% endblock %}

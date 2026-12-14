@@ -1,4 +1,4 @@
-{% extends 'AppBundle:Search:display.html.twig' %}
+{% extends 'Search/display.html.twig' %}
 
 {% block main %}
 
@@ -9,15 +9,15 @@
 {% set card = cards[row*3+col] %}
 <div class="col-sm-4 display-spoiler-card">
 	<h4>
-		{% include 'AppBundle:Search:card-name-with-link.html.twig' %}
+		{% include 'Search/card-name-with-link.html.twig' %}
 	</h4>
 	<div class="card-content">
-		{% include 'AppBundle:Search:card-faction.html.twig' %}
-		{% include 'AppBundle:Search:card-info.html.twig' %}
-		{% include 'AppBundle:Search:card-text.html.twig' %}
-		{% include 'AppBundle:Search:card-flavor.html.twig' %}
-		{% include 'AppBundle:Search:card-illustrator.html.twig' %}
-		{% include 'AppBundle:Search:card-pack.html.twig' %}
+		{% include 'Search/card-faction.html.twig' %}
+		{% include 'Search/card-info.html.twig' %}
+		{% include 'Search/card-text.html.twig' %}
+		{% include 'Search/card-flavor.html.twig' %}
+		{% include 'Search/card-illustrator.html.twig' %}
+		{% include 'Search/card-pack.html.twig' %}
 	</div>
 </div>
 {% endif %}

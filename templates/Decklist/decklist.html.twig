@@ -1,5 +1,5 @@
-{% extends 'AppBundle::layout.html.twig' %}
-{% import "AppBundle::macros.html.twig" as macros %}
+{% extends 'layout.html.twig' %}
+{% import "macros.html.twig" as macros %}
 
 {% block javascripts %}
 	{% javascripts '@AppBundle/Resources/public/js/ui.decklist.js' '@AppBundle/Resources/public/js/app.deck_upgrades.js' %}
@@ -39,28 +39,28 @@
 	<div class="row">
 		<div class="col-md-6">
 			<div id="deck-content" style="margin-bottom:10px"></div>
-			{% include 'AppBundle:Builder:deck-charts.html.twig' %}
-			{% include 'AppBundle:Builder:draw-simulator.html.twig' %}
-			{% include 'AppBundle:Decklist:table-predecessor.html.twig' %}
-			{% include 'AppBundle:Decklist:table-successor.html.twig' %}
+			{% include 'Builder/deck-charts.html.twig' %}
+			{% include 'Builder/draw-simulator.html.twig' %}
+			{% include 'Decklist/table-predecessor.html.twig' %}
+			{% include 'Decklist/table-successor.html.twig' %}
 		</div>
 		<div class="col-md-6">
 			<div class="row">
 				<div class="col-md-12">
-					<div class="pull-right btn-group" role="group">{% include 'AppBundle:Decklist:toolbar.html.twig' %}</div>
+					<div class="pull-right btn-group" role="group">{% include 'Decklist/toolbar.html.twig' %}</div>
 				</div>
 				<div class="col-md-12">
-					{% include 'AppBundle:Decklist:author-and-description.html.twig' %}
+					{% include 'Decklist/author-and-description.html.twig' %}
 				</div>
 				<div class="col-md-12">
-					{% include 'AppBundle:Decklist:comments.html.twig' %}
+					{% include 'Decklist/comments.html.twig' %}
 				</div>
 			</div>
 		</div>
 	</div>
 </div>
-{% include 'AppBundle:Decklist:export-modal.html.twig' %}
-{% include 'AppBundle:Decklist:delete-modal.html.twig' %}
-{% include 'AppBundle:Modale:odds.html.twig' %}
-{% include 'AppBundle:Decklist:compare-modal.html.twig' %}
+{% include 'Decklist/export-modal.html.twig' %}
+{% include 'Decklist/delete-modal.html.twig' %}
+{% include 'Modale/odds.html.twig' %}
+{% include 'Decklist/compare-modal.html.twig' %}
 {% endblock %}

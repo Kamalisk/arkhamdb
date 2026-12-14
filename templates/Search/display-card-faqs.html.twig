@@ -1,4 +1,4 @@
-{% import "AppBundle::macros.html.twig" as macros %}
+{% import "macros.html.twig" as macros %}
 <form method="POST" action="{{ path('card_review_post') }}" style="clear:right" id="faq-edit-form">
 	<input type="hidden" name="card_id" value="{{ card.id }}">
 	<input type="hidden" name="review_id" value="">

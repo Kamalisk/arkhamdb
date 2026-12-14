@@ -1,4 +1,4 @@
-{% import "AppBundle::macros.html.twig" as macros %}
+{% import "macros.html.twig" as macros %}
 <div data-combat="{{investigator.getSkillcombat()}}" data-intellect="{{investigator.getSkillintellect()}}" data-agility="{{investigator.getSkillagility()}}" data-willpower="{{investigator.getSkillwillpower()}}" data-class="{{investigator.faction.code|lower}}" data-name="{{investigator.name|lower}}" 
 	class="faint-{{investigator.faction.code|lower}} inv-class-{{investigator.faction.code|lower}} inv{% if investigator.owned %} owned{% endif %}">
 	<div style="flex: 1 1 auto; display: flex;">

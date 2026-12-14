@@ -1,4 +1,4 @@
-{% import "AppBundle::macros.html.twig" as macros %}
+{% import "macros.html.twig" as macros %}
 
 <style>
 	.card-info-block {
@@ -44,7 +44,7 @@
 
 	</div>
 	<div>
-		{% include 'AppBundle:Search:card-faction.html.twig' %}
+		{% include 'Search/card-faction.html.twig' %}
 		{% if card.type_code == 'investigator' %}
 		<ul class="investigator-stat-list">
 			<li title="{% trans %}Willpower{% endtrans %}"><span class="icon icon-large icon-willpower color-willpower"></span> {{ macros.integer_or_x(card.skill_willpower) }}</li>

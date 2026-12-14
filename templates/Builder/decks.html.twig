@@ -1,5 +1,5 @@
-{% extends 'AppBundle::layout.html.twig' %}
-{% import "AppBundle::macros.html.twig" as macros %}
+{% extends 'layout.html.twig' %}
+{% import "macros.html.twig" as macros %}
 
 {% block javascripts %}
 	{% javascripts '@AppBundle/Resources/public/js/ui.decks.js' %}
@@ -161,13 +161,13 @@
 				</div>
 			</div>
 		</form>
-		{% include 'AppBundle:Default:pagination.html.twig' %}
+		{% include 'Default/pagination.html.twig' %}
 		<div class="decks">
 			{% for data in decks %}
 				{{ macros.deck_block(data, false, true) }}
 			{% endfor %}
 		</div>
-		{% include 'AppBundle:Default:pagination.html.twig' %}
+		{% include 'Default/pagination.html.twig' %}
 
 		<div id="deck"></div>
 
@@ -176,15 +176,15 @@
 
 </div><!-- /.container -->
 
-{% include 'AppBundle:Modale:file.html.twig' %}
-{% include 'AppBundle:Modale:delete.html.twig' %}
-{% include 'AppBundle:Modale:delete_list.html.twig' %}
-{% include 'AppBundle:Modale:export.html.twig' %}
-{% include 'AppBundle:Modale:odds.html.twig' %}
-{% include 'AppBundle:Modale:tag_add.html.twig' %}
-{% include 'AppBundle:Modale:tag_remove.html.twig' %}
-{% include 'AppBundle:Modale:tag_clear.html.twig' %}
-{% include 'AppBundle:Modale:diff.html.twig' %}
-{% include 'AppBundle:Modale:archive.html.twig' %}
+{% include 'Modale/file.html.twig' %}
+{% include 'Modale/delete.html.twig' %}
+{% include 'Modale/delete_list.html.twig' %}
+{% include 'Modale/export.html.twig' %}
+{% include 'Modale/odds.html.twig' %}
+{% include 'Modale/tag_add.html.twig' %}
+{% include 'Modale/tag_remove.html.twig' %}
+{% include 'Modale/tag_clear.html.twig' %}
+{% include 'Modale/diff.html.twig' %}
+{% include 'Modale/archive.html.twig' %}
 
 {% endblock %}

@@ -1,5 +1,5 @@
-{% extends 'AppBundle::layout.html.twig' %}
-{% import "AppBundle::macros.html.twig" as macros %}
+{% extends 'layout.html.twig' %}
+{% import "macros.html.twig" as macros %}
 
 {% block javascripts %}
 	{% javascripts '@AppBundle/Resources/public/js/ui.decklist_search.js' %}
@@ -69,7 +69,7 @@ $(function () {
 
 <div class="col-md-12">
 
-{% include 'AppBundle:Default:pagination.html.twig' %}
+{% include 'Default/pagination.html.twig' %}
 
 <table class="table">
 <thead></thead>
@@ -125,7 +125,7 @@ $(function () {
 </tbody>
 </table>
 
-{% include 'AppBundle:Default:pagination.html.twig' %}
+{% include 'Default/pagination.html.twig' %}
 
 </div>
 

@@ -3,23 +3,23 @@
 		<div class="panel panel-default border-{{ card.faction_code }} {% if card.faction2_code is defined %} border-dual {% endif %}">
 			<div class="panel-heading border-{{ card.faction_code }} bg-{{ card.faction_code }} {% if card.faction2_code is defined %} bg-dual border-dual{% endif %}">
 				<h3 class="panel-title">
-					{% include 'AppBundle:Search:card-name-with-link.html.twig' %}
+					{% include 'Search/card-name-with-link.html.twig' %}
 				</h3>
   		</div>
 			<div class="panel-body card-content">
-				{% include 'AppBundle:Search:card-info.html.twig' %}
+				{% include 'Search/card-info.html.twig' %}
 				{% if card.type_code == 'agenda' or card.type_code == 'act' %}
-				{% include 'AppBundle:Search:card-flavor.html.twig' %}
-				{% include 'AppBundle:Search:card-text.html.twig' %}
+				{% include 'Search/card-flavor.html.twig' %}
+				{% include 'Search/card-text.html.twig' %}
 				{% else %}
-				{% include 'AppBundle:Search:card-text.html.twig' %}
-				{% include 'AppBundle:Search:card-flavor.html.twig' %}
+				{% include 'Search/card-text.html.twig' %}
+				{% include 'Search/card-flavor.html.twig' %}
 				{% endif %}
 				<div class="card-info-block">
-					{% include 'AppBundle:Search:card-illustrator.html.twig' %}
+					{% include 'Search/card-illustrator.html.twig' %}
 				</div>
 				<div class="card-info-block">
-					{% include 'AppBundle:Search:card-pack.html.twig' %}
+					{% include 'Search/card-pack.html.twig' %}
 				</div>
 				{% if taboos is defined %}
 					{% if taboos[card.code] is defined %}

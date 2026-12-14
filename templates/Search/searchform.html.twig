@@ -1,4 +1,4 @@
-{% extends 'AppBundle::layout.html.twig' %}
+{% extends 'layout.html.twig' %}
 
 {% block title %}Card Search{% endblock %}
 
@@ -333,7 +333,7 @@
 <legend>Submit</legend>
 <div class="row">
     <div class="form-inline">
-       {% include 'AppBundle:Search:searchoptions.html.twig' %}
+       {% include 'Search/searchoptions.html.twig' %}
        <button class="btn btn-primary form-control" type="submit">Search</button>
     </div>
 </div>

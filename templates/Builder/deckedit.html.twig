@@ -1,5 +1,5 @@
-{% extends 'AppBundle::layout.html.twig' %}
-{% import "AppBundle::macros.html.twig" as macros %}
+{% extends 'layout.html.twig' %}
+{% import "macros.html.twig" as macros %}
 
 {% block javascripts %}
 	{% javascripts '@AppBundle/Resources/public/js/ui.deckedit.js' '@AppBundle/Resources/public/js/app.suggestions.js' %}
@@ -41,7 +41,7 @@
 
 
 
-{% include 'AppBundle:Builder:table-suggestions.html.twig' %}
+{% include 'Builder/table-suggestions.html.twig' %}
 
 <form method="POST" action="{{ path('deck_save') }}" id="save_form" role="form" style="margin-bottom:1em">
 	<input type="hidden" id="deck-save-id" name="id" value="{{ deck.id }}">
@@ -116,7 +116,7 @@
 	   </ul>
 	  <div class="tab-content">
 	  	<div role="tabpanel" class="tab-pane active" id="tab-pane-build">
-	  	{% include 'AppBundle:Builder:tab-pane-build.html.twig' %}
+	  	{% include 'Builder/tab-pane-build.html.twig' %}
 	  	</div>
 			<div role="tabpanel" class="tab-pane contains-selectables" id="tab-pane-collection">
 				<p>You can update which packs to use here, or update your <a target="_blank" href="{{ path('collection_packs') }}">{% trans %}collection{% endtrans %}</a> of packs</p>
@@ -124,16 +124,16 @@
 				<ul id="inline-collection" data-filter="pack_code" title="Shift+Click to select only one option ; Alt+Shift+Click to select all other options"></ul>
 	  	</div>
 			<div role="tabpanel" class="tab-pane" id="tab-pane-draw">
-			{% include 'AppBundle:Builder:tab-pane-draw.html.twig' %}
+			{% include 'Builder/tab-pane-draw.html.twig' %}
 			</div>
 			<div role="tabpanel" class="tab-pane" id="tab-pane-charts">
-			{% include 'AppBundle:Builder:tab-pane-charts.html.twig' %}
+			{% include 'Builder/tab-pane-charts.html.twig' %}
 			</div>
 	    <div role="tabpanel" class="tab-pane" id="tab-pane-infos">
-	    {% include 'AppBundle:Builder:tab-pane-infos.html.twig' %}
+	    {% include 'Builder/tab-pane-infos.html.twig' %}
 	    </div>
 	    <div role="tabpanel" class="tab-pane" id="tab-pane-history">
-	    {% include 'AppBundle:Builder:tab-pane-history.html.twig' %}
+	    {% include 'Builder/tab-pane-history.html.twig' %}
 	    </div>
 	  </div>
 	</div>
@@ -149,6 +149,6 @@
 </div>
 </div><!-- .container -->
 
-{% include 'AppBundle:Modale:odds.html.twig' %}
+{% include 'Modale/odds.html.twig' %}
 
 {% endblock %}
