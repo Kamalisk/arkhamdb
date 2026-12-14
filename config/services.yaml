@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
+
+# This file is the entry point to configure your own services.
+# Files in the packages/ subdirectory configure your dependencies.
+# See also https://symfony.com/doc/current/service_container/import.html
+
+# Put parameters here that don't need to change on each machine where the app is deployed
+# https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
+parameters:
+    # Web root, where the generated cards-*.json files and the card images live.
+    # (3.4: kernel.root_dir/../web)
+    app.public_dir: '%kernel.project_dir%/public'
+
+    locale: en
+    default_locale: en
+    supported_locales: [en, es, de, it, fr, ko, uk, pl, ru, zh, pt]
+    locale_names:
+        en: English
+        es: Español
+        de: Deutsch
+        it: Italiano
+        fr: Français
+        ko: 한국어
+        uk: Українська
+        pl: Polski
+        ru: Русский
+        zh: 中文
+        pt: Português (Brasil)
+
+    game_name: 'Arkham Horror LCG'
+    publisher_name: 'Fantasy Flight Games'
+    website_name: ArkhamDB
+
+    # per-server values (3.4: parameters.yml), see .env
+    cache_expiration: '%env(int:CACHE_EXPIRATION)%'
+    website_url: '%env(WEBSITE_URL)%'
+    email_sender_address: '%env(EMAIL_SENDER_ADDRESS)%'
+    email_sender_name: '%env(EMAIL_SENDER_NAME)%'
+    captcha: '%env(CAPTCHA_SECRET)%'
+    captcha_site_key: '%env(CAPTCHA_SITE_KEY)%'
+    google_analytics_tracking_code: '%env(GOOGLE_ANALYTICS_TRACKING_CODE)%'
+    google_adsense_client: '%env(GOOGLE_ADSENSE_CLIENT)%'
+    google_adsense_slot: '%env(GOOGLE_ADSENSE_SLOT)%'
+
+services:
+    # default configuration for services in *this* file
+    _defaults:
+        autowire: true      # Automatically injects dependencies in your services.
+        autoconfigure: true # Automatically registers your services as commands, event subscribers, etc.
+
+    # makes classes in src/ available to be used as services
+    # this creates a service per class whose id is the fully-qualified class name
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/Entity/'
+            - '../src/Kernel.php'
+            - '../src/Doctrine/Type/'
+            - '../src/DQL/'
+
+    # add more service definitions when explicit configuration is needed
+    # please note that last definitions always *replace* previous ones

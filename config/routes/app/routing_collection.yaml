@@ -1,0 +1,12 @@
+
+collection_packs:
+    path: /packs
+    methods: [GET]
+    defaults:
+        _controller: App\Controller\CollectionController::packsAction
+
+collection_save_packs:
+    path: /packs/save
+    methods: [POST]
+    defaults:
+        _controller: App\Controller\CollectionController::savePacksAction

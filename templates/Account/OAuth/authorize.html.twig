@@ -1,0 +1,36 @@
+{% extends 'layout.html.twig' %}
+
+{% block navbar %}{% endblock %}
+
+{% block body %}
+<div class="container">
+	<div class="row">
+		<div class="col-md-6 col-md-offset-3">
+			<div class="panel panel-default">
+				<div class="panel-heading">
+					<h3 class="panel-title" style="line-height:2em">Grant access to your account?</h3>
+				</div>
+				<div class="panel-body">
+					<div class="form">
+						<p>The application "{{ client.name }}" would like to connect to your account.</p>
+                        <p>If you choose to grant access, this application will be able to take the following actions on your behalf:</p>
+                        <ul>
+                            <li>Read decks you have created.</li>
+                            <li>Create and modify your decks.</li>
+                            <li>Delete decks from your account.</li>
+                        </ul>
+                        <p>Would you like to approve this access?</p>
+
+						<form method="post" action="{{ app.request.uri }}" class="fos_oauth_server_authorize">
+						    <input type="hidden" name="_csrf_token" value="{{ csrf_token(csrf_token_id) }}" />
+						    <input class="btn btn-primary" type="submit" name="accepted" value="{{ 'authorize.accept'|trans({}, 'FOSOAuthServerBundle') }}" />
+						    <input class="btn btn-default"  type="submit" name="rejected" value="{{ 'authorize.reject'|trans({}, 'FOSOAuthServerBundle') }}" />
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+{% endblock %}
+{% block footer %}{% endblock %}

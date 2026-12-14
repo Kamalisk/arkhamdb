@@ -1,0 +1,18 @@
+twig:
+    file_name_pattern: '*.twig'
+    # Same form theme as the 3.4 site (the site uses Bootstrap 3).
+    form_themes:
+        - 'bootstrap_3_layout.html.twig'
+    globals:
+        default_locale: '%default_locale%'
+        supported_locales: '%supported_locales%'
+        cards_data: '@App\Service\CardsData'
+        deck_validation_helper: '@App\Helper\DeckValidationHelper'
+        google_analytics_tracking_code: '%google_analytics_tracking_code%'
+        google_adsense_client: '%google_adsense_client%'
+        google_adsense_slot: '%google_adsense_slot%'
+        captcha_site_key: '%captcha_site_key%'
+
+when@test:
+    twig:
+        strict_variables: true

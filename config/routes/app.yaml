@@ -1,0 +1,108 @@
+app_admin:
+    resource: "app/routing_admin.yaml"
+    prefix: /admin
+
+app_api:
+    resource: "app/routing_api.yaml"
+    prefix: /api
+
+app_cards:
+    resource: "app/routing_cards.yaml"
+#    prefix:
+
+app_deck:
+    resource: "app/routing_deck.yaml"
+    prefix: /deck
+
+
+app_decklist:
+    resource: "app/routing_decklist.yaml"
+    prefix: /decklist
+
+app_review:
+    resource: "app/routing_review.yaml"
+    prefix: /review
+
+app_faqs:
+    resource: "app/routing_faqs.yaml"
+    prefix: /faqs
+
+app_tag:
+    resource: "app/routing_tag.yaml"
+    prefix: /tag
+
+app_user:
+    resource: "app/routing_user.yaml"
+    prefix: /user
+
+app_collection:
+    resource: "app/routing_collection.yaml"
+    prefix: /collection
+
+index:
+    path: /
+    methods: [GET]
+    defaults:
+        _controller: App\Controller\DefaultController::indexAction
+
+donators:
+    path: /donators
+    methods: [GET]
+    defaults:
+        _controller: App\Controller\SocialController::donatorsAction
+
+decks_list:
+    path: /decks/{page}
+    methods: [GET]
+    defaults:
+        _controller: App\Controller\BuilderController::listAction
+        page: 1
+    requirements:
+        page: \d+
+
+decklists_searchform:
+    path: /decklists/search
+    methods: [GET]
+    defaults:
+        _controller: App\Controller\SocialController::searchAction
+
+decklists_list:
+    path: /decklists/{type}/{page}
+    methods: [GET]
+    defaults:
+        _controller: App\Controller\SocialController::listAction
+        type: popular
+        page: 1
+    requirements:
+        page: \d+
+
+card_reviews_list:
+    path: /reviews/{page}
+    defaults:
+        _controller: App\Controller\ReviewController::listAction
+        page: 1
+    requirements:
+        page: \d+
+
+card_faqs_list:
+    path: /faqs/{page}
+    defaults:
+        _controller: App\Controller\ReviewController::listfaqsAction
+        page: 1
+    requirements:
+        page: \d+
+
+about:
+    path: /about
+    defaults:
+        _controller: App\Controller\DefaultController::aboutAction
+
+rules:
+    path: /rules
+    defaults:
+        _controller: App\Controller\DefaultController::rulesAction
+
+ffg:
+    path: /ffg
+    defaults:
+        _controller: App\Controller\DefaultController::ffgAction
