@@ -6,10 +6,14 @@ when@dev:
     monolog:
         handlers:
             main:
-                type: stream
+                # One file per day, last 7 kept. Doctrine's per-query DEBUG lines
+                # are left out (imports log tens of thousands); the profiler
+                # still shows each request's queries.
+                type: rotating_file
                 path: "%kernel.logs_dir%/%kernel.environment%.log"
+                max_files: 7
                 level: debug
-                channels: ["!event"]
+                channels: ["!event", "!doctrine"]
             console:
                 type: console
                 process_psr_3_messages: false
