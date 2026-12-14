@@ -1,5 +1,8 @@
 twig:
     file_name_pattern: '*.twig'
+    # Same form theme as the 3.4 site (the site uses Bootstrap 3).
+    form_themes:
+        - 'bootstrap_3_layout.html.twig'
     globals:
         default_locale: '%default_locale%'
         supported_locales: '%supported_locales%'
