@@ -1,9 +1,5 @@
 twig:
     file_name_pattern: '*.twig'
-    paths:
-        # The 3.4 templates, until they move to templates/ in Phase 4.
-        # 'AppBundle:Builder:deck.html.twig' is now 'Builder/deck.html.twig'.
-        '%kernel.project_dir%/src/AppBundle/Resources/views': ~
     globals:
         default_locale: '%default_locale%'
         supported_locales: '%supported_locales%'
