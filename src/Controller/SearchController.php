@@ -509,7 +509,7 @@ class SearchController extends BaseController
 		}
 
 		// attention si $s="short", $cards est un tableau à 2 niveaux au lieu de 1 seul
-		return $this->render('App\Entity\Search:display-'.$view.'.html.twig', array(
+		return $this->render('Search/display-'.$view.'.html.twig', array(
 			"view" => $view,
 			"decks" => $decks,
 			"sort" => $sort,

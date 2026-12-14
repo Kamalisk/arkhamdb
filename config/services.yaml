@@ -53,8 +53,6 @@ services:
     App\:
         resource: '../src/'
         exclude:
-            # the old Symfony 3.4 bundle, still being ported
-            - '../src/AppBundle/'
             - '../src/Entity/'
             - '../src/Kernel.php'
             - '../src/Doctrine/Type/'
