@@ -2,7 +2,7 @@
 	<span class="fa fa-caret-down"></span><a>Show advanced search</a>
 </div>
 
-<div style="background-color: #ededed; border-radius: 5px; padding: 1rem;" class="decklists-advanced-search {% if expanded %}decklists-advanced-search-expanded{% endif %}">
+<div style="background-color: #ededed; border-radius: 5px; padding: 1rem;" class="decklists-advanced-search {% if expanded|default(false) %}decklists-advanced-search-expanded{% endif %}">
 	<form method="GET" action="{{ path('decklists_list', {type:'find'}) }}"
 		role="form">
 		<div class="row" style="margin-bottom:1em">

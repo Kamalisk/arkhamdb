@@ -61,7 +61,7 @@ $(function () {
 				{{ header|raw }}
 			</header>
 			<div class="advanced">
-				{{ advanced|raw }}
+				{{ advanced|default("")|raw }}
 			</div>
 		</form>
 	</div>

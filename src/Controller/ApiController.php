@@ -554,7 +554,7 @@ class ApiController extends BaseController
 			return $decklist->getDateUpdate();
 		})->toArray();
 
-		$response->setLastModified(max($dateUpdates));
+		$response->setLastModified($dateUpdates ? max($dateUpdates) : null);
 		if ($response->isNotModified($request)) {
 			return $response;
 		}
