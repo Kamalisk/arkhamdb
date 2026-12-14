@@ -27,7 +27,8 @@ class LocalePrefixListener
 		$request = $event->getRequest();
 		$domainPieces = explode('.', $request->getHost());
 
-		if (count($domainPieces) !== 3) {
+		// es.arkhamdb.com, and es.new.arkhamdb.com for the new site
+		if (count($domainPieces) < 3) {
 			return;
 		}
 

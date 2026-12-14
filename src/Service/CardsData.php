@@ -10,6 +10,7 @@ use Symfony\Component\Asset\Packages;
 // use Symfony\Bundle\FrameworkBundle\Templating\Helper\AssetsHelper;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use App\Helper\DeckValidationHelper;
+use App\Routing\LocaleUrlGenerator;
 
 /*
  *
@@ -23,7 +24,7 @@ class CardsData
 	protected $publicDir;
 	protected $deckValidationHelper;
 
-	public function __construct(ManagerRegistry $doctrine, RequestStack $request_stack, RouterInterface $router, Packages $assets_helper, DeckValidationHelper $deckValidationHelper, #[\Symfony\Component\DependencyInjection\Attribute\Autowire('%app.public_dir%')] string $publicDir) {
+	public function __construct(private LocaleUrlGenerator $localeUrlGenerator, ManagerRegistry $doctrine, RequestStack $request_stack, RouterInterface $router, Packages $assets_helper, DeckValidationHelper $deckValidationHelper, #[\Symfony\Component\DependencyInjection\Attribute\Autowire('%app.public_dir%')] string $publicDir) {
 		$this->doctrine = $doctrine;
 		$this->request_stack = $request_stack;
 		$this->router = $router;
@@ -627,8 +628,7 @@ class CardsData
     }
 
 		if ($locale && $api){
-			$cardinfo['url'] = $this->router->generate('cards_zoom', array('card_code' => $card->getCode(), '_locale' => $locale), UrlGeneratorInterface::ABSOLUTE_URL);
-			$cardinfo['url'] = str_replace("http://", "https://", $cardinfo['url']);
+			$cardinfo['url'] = $this->localeUrlGenerator->generate('cards_zoom', array('card_code' => $card->getCode()), $locale, true);
 		} else {
 			$cardinfo['url'] = $this->router->generate('cards_zoom', array('card_code' => $card->getCode()), UrlGeneratorInterface::ABSOLUTE_URL);
 		}
