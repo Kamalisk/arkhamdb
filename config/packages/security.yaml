@@ -41,6 +41,8 @@ security:
                 login_path: oauth_server_auth_login
                 check_path: oauth_server_auth_login_check
                 enable_csrf: true
+            login_throttling:
+                max_attempts: 5 # per minute, per username and IP
 
         api_oauth2:
             pattern: ^/api/oauth2
@@ -58,6 +60,9 @@ security:
                 check_path: fos_user_security_check
                 enable_csrf: true
                 default_target_path: index
+            # New: the 3.4 site had no limit on failed logins.
+            login_throttling:
+                max_attempts: 5 # per minute, per username and IP
             logout:
                 path: fos_user_security_logout
             remember_me:
