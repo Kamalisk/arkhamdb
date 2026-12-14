@@ -75,7 +75,7 @@ class CardsData
 			'[seal_d]' => '<span class="icon-seal_d" title="Seal D"></span>',
 			'[seal_e]' => '<span class="icon-seal_e" title="Seal E"></span>'
 		];
-		$text = preg_replace("/\[\[([^\]]+)\]\]/", '<b><i>{$1}</i></b>', $text);
+		$text = preg_replace("/\[\[([^\]]+)\]\]/", '<b><i>{$1}</i></b>', $text ?? '');
 		return str_replace(array_keys($displayTextReplacements), array_values($displayTextReplacements), $text);
 	}
 

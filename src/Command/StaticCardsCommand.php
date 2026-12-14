@@ -3,6 +3,7 @@
 namespace App\Command;
 
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
@@ -14,6 +15,7 @@ class StaticCardsCommand extends ContainerCommand
 		$this
 		->setName('app:static')
 		->setDescription('Generate static card data files for all locales')
+		->addArgument('locale', InputArgument::OPTIONAL, 'Only generate this locale')
 		;
 	}
 
@@ -23,7 +25,14 @@ class StaticCardsCommand extends ContainerCommand
 		$doctrine = $this->getContainer()->get('doctrine');
 
 		$supported_locales = $this->getContainer()->getParameter('supported_locales');
-		$default_locale = $this->getContainer()->getParameter('locale');
+		$only_locale = $input->getArgument('locale');
+		if ($only_locale !== null) {
+			if (!in_array($only_locale, $supported_locales, true)) {
+				$output->writeln("<error>Unsupported locale: $only_locale</error>");
+				return 1;
+			}
+			$supported_locales = [$only_locale];
+		}
 		foreach($supported_locales as $supported_locale) {
 			$doctrine->getRepository(\App\Entity\Card::class)->setDefaultLocale($supported_locale);
 
