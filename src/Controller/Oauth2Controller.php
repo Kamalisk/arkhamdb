@@ -2,24 +2,25 @@
 
 namespace App\Controller;
 
+use Nelmio\ApiDocBundle\Attribute\Security;
+use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Request;
 use App\Entity\Deck;
 use App\Entity\Deckslot;
 use Symfony\Component\HttpFoundation\JsonResponse;
 
+#[Security(name: 'oauth2', scopes: ['decks'])]
 class Oauth2Controller extends BaseController
 {
 	/**
-	 * Get the description of all the Decks of the authenticated user
+	 * All the Decks
 	 *
-	 * @ApiDoc(
-	 *  section="Deck",
-	 *  resource=true,
-	 *  description="All the Decks",
-	 * )
+	 * Get the description of all the Decks of the authenticated user
 	 * @param Request $request
 	 */
+	#[OA\Tag(name: 'Deck')]
+	#[OA\Response(response: 200, description: 'Success')]
 	public function listDecksAction(Request $request)
 	{
 		$response = new Response();
@@ -48,23 +49,14 @@ class Oauth2Controller extends BaseController
 
 
 	/**
-	 * Get the description of one Deck of the authenticated user
+	 * Load One Deck
 	 *
-	 * @ApiDoc(
-	 *  section="Deck",
-	 *  resource=true,
-	 *  description="Load One Deck",
-	 *  requirements={
-	 *      {
-	 *          "name"="id",
-	 *          "dataType"="integer",
-	 *          "requirement"="\d+",
-	 *          "description"="The numeric identifier of the Deck to load"
-	 *      },
-	 *  },
-	 * )
+	 * Get the description of one Deck of the authenticated user
 	 * @param Request $request
 	 */
+	#[OA\Tag(name: 'Deck')]
+	#[OA\Parameter(name: 'id', in: 'path', required: true, description: 'The numeric identifier of the Deck to load', schema: new OA\Schema(type: 'integer'))]
+	#[OA\Response(response: 200, description: 'Success')]
 	public function loadDeckAction($id)
 	{
 		$response = new Response();
@@ -87,25 +79,17 @@ class Oauth2Controller extends BaseController
 	}
 
 	/**
+	 * Create a New Deck
+	 *
 	 * Create a new deck for the authenticated user.
 	 * An investigator is required, and the deck will be created empty with only
 	 * the 'required' cards for that investigator.
 	 * If successful, id of new Deck is in the msg.
-	 *
-	 * @ApiDoc(
-	 *  section="Deck",
-	 *  resource=true,
-	 *  description="Create a New Deck",
- 	 *  requirements={},
-	 *  parameters={
-	 *      {"name"="investigator", "dataType"="string", "required"=true, "description"="Code of the investigator card."},
-	 *      {"name"="name", "dataType"="string", "required"=false, "description"="Name of the Deck. A default name will be generated if it is not specified."},
-	 *      {"name"="taboo", "dataType"="integer", "required"=false, "description"="Taboo set that this deck conforms to."},
-	 *      {"name"="meta", "dataType"="string", "required"=false, "description"="JSON formatted meta data"},
-	 *  },
-	 * )
 	 * @param Request $request
 	 */
+	#[OA\Tag(name: 'Deck')]
+	#[OA\RequestBody(content: new OA\MediaType(mediaType: 'application/x-www-form-urlencoded', schema: new OA\Schema(required: ['investigator'], properties: [new OA\Property(property: 'investigator', type: 'string', description: 'Code of the investigator card.'), new OA\Property(property: 'name', type: 'string', description: 'Name of the Deck. A default name will be generated if it is not specified.'), new OA\Property(property: 'taboo', type: 'integer', description: 'Taboo set that this deck conforms to.'), new OA\Property(property: 'meta', type: 'string', description: 'JSON formatted meta data')])))]
+	#[OA\Response(response: 200, description: 'Success')]
 	public function newDeckAction(Request $request)
 	{
 		/* @var $em \Doctrine\ORM\EntityManager */
@@ -237,30 +221,17 @@ class Oauth2Controller extends BaseController
 	}
 
 	/**
+	 * Upgrade One Deck
+	 *
 	 * Upgrade a deck of the authenticated user. Takes a parameter for the amount of XP earned + a list of exiled cards.
 	 * This also serves to lock changes so that future card swaps are properly accounted for in the campaign XP.
 	 * If successful, the id of the new Deck is in the msg.
-	 *
-	 * @ApiDoc(
-	 *  section="Deck",
-	 *  resource=true,
-	 *  description="Upgrade One Deck",
-	 *  requirements={
-	 *      {
-	 *          "name"="id",
-	 *          "dataType"="integer",
-	 *          "requirement"="\d+",
-	 *          "description"="The numeric identifier of the Deck to update.",
-	 *      },
-	 *  },
-	 *  parameters={
-	 *      {"name"="xp", "dataType"="integer", "required"=true, "description"="Number of XP earned to apply to the upgrade"},
-	 *      {"name"="exiles", "dataType"="string", "required"=false, "description"="Optional comma separated list of card codes to 'exile'. All passed codes must be present in the existing deck and must be exilable cards."},
-	 *      {"name"="meta", "dataType"="string", "required"=false, "description"="JSON formatted meta data"},
-	 *  },
-	 * )
 	 * @param Request $request
 	 */
+	#[OA\Tag(name: 'Deck')]
+	#[OA\Parameter(name: 'id', in: 'path', required: true, description: 'The numeric identifier of the Deck to update.', schema: new OA\Schema(type: 'integer'))]
+	#[OA\RequestBody(content: new OA\MediaType(mediaType: 'application/x-www-form-urlencoded', schema: new OA\Schema(required: ['xp'], properties: [new OA\Property(property: 'xp', type: 'integer', description: 'Number of XP earned to apply to the upgrade'), new OA\Property(property: 'exiles', type: 'string', description: 'Optional comma separated list of card codes to \'exile\'. All passed codes must be present in the existing deck and must be exilable cards.'), new OA\Property(property: 'meta', type: 'string', description: 'JSON formatted meta data')])))]
+	#[OA\Response(response: 200, description: 'Success')]
 	public function upgradeDeckAction($id, Request $request) {
 		/* @var $em \Doctrine\ORM\EntityManager */
 		$em = $this->getDoctrine()->getManager();
@@ -417,29 +388,17 @@ class Oauth2Controller extends BaseController
 	}
 
     /**
+     * Delete One Deck
+     *
      * Delete the latest or all versions of a Deck of the authenticated user.
-     *
-     * @ApiDoc(
-     *  section="Deck",
-     *  resource=true,
-     *  description="Delete One Deck",
-     *  requirements={
-     *      {
-     *          "name"="id",
-     *          "dataType"="integer",
-     *          "requirement"="\d+",
-     *          "description"="The numeric identifier of the Deck to delete.",
-     *      },
-     *  },
-     *  parameters={
-     *    {"name"="all", "dataType"="boolean", "required"=false, "description"="Delete all versions of deck."}
-     *  },
-     * )
-     *
      * @param int     $id
      * @param Request $request
      * @return JsonResponse
      */
+    #[OA\Tag(name: 'Deck')]
+    #[OA\Parameter(name: 'id', in: 'path', required: true, description: 'The numeric identifier of the Deck to delete.', schema: new OA\Schema(type: 'integer'))]
+    #[OA\Parameter(name: 'all', in: 'query', required: false, description: 'Delete all versions of deck.', schema: new OA\Schema(type: 'boolean'))]
+    #[OA\Response(response: 200, description: 'Success')]
     public function deleteDeckAction($id, Request $request)
     {
         $em = $this->getDoctrine()->getManager();
@@ -484,35 +443,17 @@ class Oauth2Controller extends BaseController
     }
 
 	/**
+	 * Save One Deck
+	 *
 	 * Save one Deck of the authenticated user. The parameters are the same as in the response to the load method, but only a few are writable.
 	 * So you can parse the result from the load, change a few values, then send the object as the param of an ajax request.
 	 * If successful, id of Deck is in the msg
-	 *
-	 * @ApiDoc(
-	 *  section="Deck",
-	 *  resource=true,
-	 *  description="Save One Deck",
-	 *  requirements={
-	 *      {
-	 *          "name"="id",
-	 *          "dataType"="integer",
-	 *          "requirement"="\d+",
-	 *          "description"="The numeric identifier of the Deck to update.",
-	 *      },
-	 *  },
-	 *  parameters={
-	 *      {"name"="name", "dataType"="string", "required"=false, "description"="Name of the Deck if a change is needed."},
-	 *      {"name"="decklist_id", "dataType"="integer", "required"=false, "description"="Identifier of the Decklist from which the Deck is copied"},
-	 *      {"name"="description_md", "dataType"="string", "required"=false, "description"="Description of the Decklist in Markdown"},
-	 *      {"name"="tags", "dataType"="string", "required"=false, "description"="Space-separated list of tags"},
-	 *      {"name"="slots", "dataType"="string", "required"=true, "description"="Content of the Decklist as a JSON object"},
-	 *      {"name"="problem", "dataType"="string", "required"=true, "description"="A short code description of the problem with the provided slots, if one exists. Must be one of: too_few_cards,too_many_cards,too_many_copies,invalid_cards,deck_options_limit,investigator"},
-	 *      {"name"="taboo", "dataType"="integer", "required"=false, "description"="Taboo set this deck conforms to"},
-	 *      {"name"="meta", "dataType"="string", "required"=false, "description"="JSON formatted meta data"},
-   *  },
-	 * )
 	 * @param Request $request
 	 */
+	#[OA\Tag(name: 'Deck')]
+	#[OA\Parameter(name: 'id', in: 'path', required: true, description: 'The numeric identifier of the Deck to update.', schema: new OA\Schema(type: 'integer'))]
+	#[OA\RequestBody(content: new OA\MediaType(mediaType: 'application/x-www-form-urlencoded', schema: new OA\Schema(required: ['slots', 'problem'], properties: [new OA\Property(property: 'name', type: 'string', description: 'Name of the Deck if a change is needed.'), new OA\Property(property: 'decklist_id', type: 'integer', description: 'Identifier of the Decklist from which the Deck is copied'), new OA\Property(property: 'description_md', type: 'string', description: 'Description of the Decklist in Markdown'), new OA\Property(property: 'tags', type: 'string', description: 'Space-separated list of tags'), new OA\Property(property: 'slots', type: 'string', description: 'Content of the Decklist as a JSON object'), new OA\Property(property: 'problem', type: 'string', description: 'A short code description of the problem with the provided slots, if one exists. Must be one of: too_few_cards,too_many_cards,too_many_copies,invalid_cards,deck_options_limit,investigator'), new OA\Property(property: 'taboo', type: 'integer', description: 'Taboo set this deck conforms to'), new OA\Property(property: 'meta', type: 'string', description: 'JSON formatted meta data')])))]
+	#[OA\Response(response: 200, description: 'Success')]
 	public function saveDeckAction($id, Request $request)
 	{
 		/* @var $deck Deck */
@@ -700,29 +641,16 @@ class Oauth2Controller extends BaseController
 	}
 
 	/**
+	 * Publish One Deck
+	 *
 	 * Try to publish one Deck of the authenticated user
 	 * If publication is successful, update the version of the deck and return the id of the decklist
-	 *
-	 * @ApiDoc(
-	 *  section="Deck",
-	 *  resource=true,
-	 *  description="Publish One Deck",
-	 *  requirements={
-	 *      {
-	 *          "name"="id",
-	 *          "dataType"="integer",
-	 *          "requirement"="\d+",
-	 *          "description"="The numeric identifier of the Deck to publish"
-	 *      },
-	 *  },
-	 *  parameters={
-	 *      {"name"="description_md", "dataType"="string", "required"=false, "description"="Description of the Decklist in Markdown"},
-	 *      {"name"="tournament_id", "dataType"="integer", "required"=false, "description"="Identifier of the Tournament type of the Decklist"},
-	 *      {"name"="precedent_id", "dataType"="integer", "required"=false, "description"="Identifier of the Predecessor of the Decklist"},
-	 *  },
-	 * )
 	 * @param Request $request
 	 */
+	#[OA\Tag(name: 'Deck')]
+	#[OA\Parameter(name: 'id', in: 'path', required: true, description: 'The numeric identifier of the Deck to publish', schema: new OA\Schema(type: 'integer'))]
+	#[OA\RequestBody(content: new OA\MediaType(mediaType: 'application/x-www-form-urlencoded', schema: new OA\Schema(required: [], properties: [new OA\Property(property: 'description_md', type: 'string', description: 'Description of the Decklist in Markdown'), new OA\Property(property: 'tournament_id', type: 'integer', description: 'Identifier of the Tournament type of the Decklist'), new OA\Property(property: 'precedent_id', type: 'integer', description: 'Identifier of the Predecessor of the Decklist')])))]
+	#[OA\Response(response: 200, description: 'Success')]
 	public function publishDeckAction($id, Request $request)
 	{
 		/* @var $deck Deck */
@@ -808,16 +736,14 @@ class Oauth2Controller extends BaseController
         $em->remove($deck);
     }
 
-     /*
-     * Get the list of all the Collections of the authenticated user
+    /**
+     * All the Collections
      *
-     * @ApiDoc(
-     *  section="Collection",
-     *  resource=true,
-     *  description="All the Collections",
-     * )
+     * Get the list of all the Collections of the authenticated user
      * @return Response
      */
+    #[OA\Tag(name: 'Collection')]
+    #[OA\Response(response: 200, description: 'Success')]
     public function listCollectionAction()
     {
         $collection = null;
@@ -829,19 +755,15 @@ class Oauth2Controller extends BaseController
     }
 
     /**
-     * Update the list of Collections of the authenticated user
+     * Update the list of Collections
      *
-     * @ApiDoc(
-     *  section="Collection",
-     *  resource=true,
-     *  description="Update the list of Collections",
-     *  parameters={
-     *      {"name"="collection", "dataType"="string", "required"=true, "format"="JSON", "description"="Comma separated list of collection pack ids"},
-     *  },
-     * )
+     * Update the list of Collections of the authenticated user
      * @param Request $request
      * @return Response
      */
+    #[OA\Tag(name: 'Collection')]
+    #[OA\RequestBody(content: new OA\MediaType(mediaType: 'application/x-www-form-urlencoded', schema: new OA\Schema(required: ['collection'], properties: [new OA\Property(property: 'collection', type: 'string', description: 'Comma separated list of collection pack ids')])))]
+    #[OA\Response(response: 200, description: 'Success')]
     public function updateCollectionAction(Request $request)
     {
         $success = false;

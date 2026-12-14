@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\Response;
 use App\Entity\Decklist;
 use Symfony\Component\HttpFoundation\Request;
@@ -12,18 +13,14 @@ class ApiController extends BaseController
 {
 
 	/**
-	 * Get the description of all the packs as an array of JSON objects.
+	 * All the Packs
 	 *
-	 * @ApiDoc(
-	 *  section="Pack",
-	 *  resource=true,
-	 *  description="All the Packs",
-	 *  parameters={
-	 *    {"name"="jsonp", "dataType"="string", "required"=false, "description"="JSONP callback"}
-	 *  },
-	 * )
+	 * Get the description of all the packs as an array of JSON objects.
 	 * @param Request $request
 	 */
+	#[OA\Tag(name: 'Pack')]
+	#[OA\Parameter(name: 'jsonp', in: 'query', required: false, description: 'JSONP callback', schema: new OA\Schema(type: 'string'))]
+	#[OA\Response(response: 200, description: 'Success')]
 	public function listPacksAction(Request $request)
 	{
 		$locale = $request->getLocale();
@@ -92,31 +89,15 @@ class ApiController extends BaseController
 	}
 
 	/**
-	 * Get the description of a card as a JSON object.
+	 * One Card
 	 *
-	 * @ApiDoc(
-	 *  section="Card",
-	 *  resource=true,
-	 *  description="One Card",
-	 *  parameters={
-	 *      {"name"="jsonp", "dataType"="string", "required"=false, "description"="JSONP callback"}
-	 *  },
-	 *  requirements={
-     *      {
-     *          "name"="card_code",
-     *          "dataType"="string",
-     *          "description"="The code of the card to get, e.g. '01001'"
-     *      },
-     *      {
-     *          "name"="_format",
-     *          "dataType"="string",
-     *          "requirement"="json",
-     *          "description"="The format of the returned data. Only 'json' is supported at the moment."
-     *      }
-     *  },
-	 * )
+	 * Get the description of a card as a JSON object.
 	 * @param Request $request
 	 */
+	#[OA\Tag(name: 'Card')]
+	#[OA\Parameter(name: 'card_code', in: 'path', required: true, description: 'The code of the card to get, e.g. \'01001\'', schema: new OA\Schema(type: 'string'))]
+	#[OA\Parameter(name: 'jsonp', in: 'query', required: false, description: 'JSONP callback', schema: new OA\Schema(type: 'string'))]
+	#[OA\Response(response: 200, description: 'Success')]
 	public function getCardAction($card_code, Request $request)
 	{
 		$locale = $request->getLocale();
@@ -165,31 +146,15 @@ class ApiController extends BaseController
 
 
 	/**
-	 * Get the faq entry for a given card
+	 * One Faq Entry
 	 *
-	 * @ApiDoc(
-	 *  section="Faq",
-	 *  resource=true,
-	 *  description="One Faq Entry",
-	 *  parameters={
-	 *      {"name"="jsonp", "dataType"="string", "required"=false, "description"="JSONP callback"}
-	 *  },
-	 *  requirements={
-     *      {
-     *          "name"="card_code",
-     *          "dataType"="string",
-     *          "description"="The code of the card to get the faq for, e.g. '01001'"
-     *      },
-     *      {
-     *          "name"="_format",
-     *          "dataType"="string",
-     *          "requirement"="json",
-     *          "description"="The format of the returned data. Only 'json' is supported at the moment."
-     *      }
-     *  },
-	 * )
+	 * Get the faq entry for a given card
 	 * @param Request $request
 	 */
+	#[OA\Tag(name: 'Faq')]
+	#[OA\Parameter(name: 'card_code', in: 'path', required: true, description: 'The code of the card to get the faq for, e.g. \'01001\'', schema: new OA\Schema(type: 'string'))]
+	#[OA\Parameter(name: 'jsonp', in: 'query', required: false, description: 'JSONP callback', schema: new OA\Schema(type: 'string'))]
+	#[OA\Response(response: 200, description: 'Success')]
 	public function getFaqAction($card_code, Request $request)
 	{
 
@@ -230,18 +195,14 @@ class ApiController extends BaseController
 
 
 	/**
-	 * Get the description of all the factions as an array of JSON objects.
+	 * All the Factions
 	 *
-	 * @ApiDoc(
-	 *  section="Faction",
-	 *  resource=true,
-	 *  description="All the Factions",
-	 *  parameters={
-	 *      {"name"="jsonp", "dataType"="string", "required"=false, "description"="JSONP callback"}
-	 *  },
-	 * )
+	 * Get the description of all the factions as an array of JSON objects.
 	 * @param Request $request
 	 */
+	#[OA\Tag(name: 'Faction')]
+	#[OA\Parameter(name: 'jsonp', in: 'query', required: false, description: 'JSONP callback', schema: new OA\Schema(type: 'string'))]
+	#[OA\Response(response: 200, description: 'Success')]
 	public function listFactionsAction(Request $request)
 	{
 		$locale = $request->getLocale();
@@ -290,18 +251,14 @@ class ApiController extends BaseController
 	}
 
 	/**
-	 * Get the cards for all Taboo lists
+	 * All the Taboo Data
 	 *
-	 * @ApiDoc(
-	 *  section="Taboo",
-	 *  resource=true,
-	 *  description="All the Taboo Data",
-	 *  parameters={
-	 *      {"name"="jsonp", "dataType"="string", "required"=false, "description"="JSONP callback"}
-	 *  },
-	 * )
+	 * Get the cards for all Taboo lists
 	 * @param Request $request
 	 */
+	#[OA\Tag(name: 'Taboo')]
+	#[OA\Parameter(name: 'jsonp', in: 'query', required: false, description: 'JSONP callback', schema: new OA\Schema(type: 'string'))]
+	#[OA\Response(response: 200, description: 'Success')]
 	public function listTaboosAction(Request $request)
 	{
 		$locale = $request->getLocale();
@@ -348,19 +305,15 @@ class ApiController extends BaseController
 
 
 	/**
-	 * Get the description of all the cards as an array of JSON objects.
+	 * Returns all the cards. Defaults to player cards only. Set the encounter parameter to 1 if you want encounter cards included.
 	 *
-	 * @ApiDoc(
-	 *  section="Card",
-	 *  resource=true,
-	 *  description="Returns all the cards. Defaults to player cards only. Set the encounter parameter to 1 if you want encounter cards included.",
-	 *  parameters={
-	 *      {"name"="jsonp", "dataType"="string", "required"=false, "description"="JSONP callback"},
-	 *      {"name"="encounter", "dataType"="integer", "required"=false, "description"="Set this to 1 to also get encounter cards"}
-	 *  },
-	 * )
+	 * Get the description of all the cards as an array of JSON objects.
 	 * @param Request $request
 	 */
+	#[OA\Tag(name: 'Card')]
+	#[OA\Parameter(name: 'jsonp', in: 'query', required: false, description: 'JSONP callback', schema: new OA\Schema(type: 'string'))]
+	#[OA\Parameter(name: 'encounter', in: 'query', required: false, description: 'Set this to 1 to also get encounter cards', schema: new OA\Schema(type: 'integer'))]
+	#[OA\Response(response: 200, description: 'Success')]
 	public function listCardsAction(Request $request)
 	{
 		// ini_set('zlib.output_compression', 1);
@@ -447,31 +400,15 @@ class ApiController extends BaseController
 
 
 	/**
-	 * Get the description of all the card from a pack, as an array of JSON objects.
+	 * All the Cards from One Pack
 	 *
-	 * @ApiDoc(
-	 *  section="Card",
-	 *  resource=true,
-	 *  description="All the Cards from One Pack",
-	 *  parameters={
-	 *      {"name"="jsonp", "dataType"="string", "required"=false, "description"="JSONP callback"}
-	 *  },
-	 *  requirements={
-     *      {
-     *          "name"="pack_code",
-     *          "dataType"="string",
-     *          "description"="The code of the pack to get the cards from, e.g. 'Core'"
-     *      },
-     *      {
-     *          "name"="_format",
-     *          "dataType"="string",
-     *          "requirement"="json|xml|xlsx|xls",
-     *          "description"="The format of the returned data. Only 'json' is supported at the moment."
-     *      }
-     *  },
-	 * )
+	 * Get the description of all the card from a pack, as an array of JSON objects.
 	 * @param Request $request
 	 */
+	#[OA\Tag(name: 'Card')]
+	#[OA\Parameter(name: 'pack_code', in: 'path', required: true, description: 'The code of the pack to get the cards from, e.g. \'Core\'', schema: new OA\Schema(type: 'string'))]
+	#[OA\Parameter(name: 'jsonp', in: 'query', required: false, description: 'JSONP callback', schema: new OA\Schema(type: 'string'))]
+	#[OA\Response(response: 200, description: 'Success')]
 	public function listCardsByPackAction($pack_code, Request $request)
 	{
 		$response = new Response();
@@ -527,32 +464,15 @@ class ApiController extends BaseController
 
 
 	/**
-	 * Get the description of a decklist as a JSON object.
+	 * One Decklist
 	 *
-	 * @ApiDoc(
-	 *  section="Decklist",
-	 *  resource=true,
-	 *  description="One Decklist",
-	 *  parameters={
-	 *      {"name"="jsonp", "dataType"="string", "required"=false, "description"="JSONP callback"}
-	 *  },
-	 *  requirements={
-	 *      {
-	 *          "name"="decklist_id",
-	 *          "dataType"="integer",
-	 *          "requirement"="\d+",
-	 *          "description"="The numeric identifier of the decklist"
-	 *      },
-	 *      {
-	 *          "name"="_format",
-	 *          "dataType"="string",
-	 *          "requirement"="json",
-	 *          "description"="The format of the returned data. Only 'json' is supported at the moment."
-	 *      }
-	 *  },
-	 * )
+	 * Get the description of a decklist as a JSON object.
 	 * @param Request $request
 	 */
+	#[OA\Tag(name: 'Decklist')]
+	#[OA\Parameter(name: 'decklist_id', in: 'path', required: true, description: 'The numeric identifier of the decklist', schema: new OA\Schema(type: 'integer'))]
+	#[OA\Parameter(name: 'jsonp', in: 'query', required: false, description: 'JSONP callback', schema: new OA\Schema(type: 'string'))]
+	#[OA\Response(response: 200, description: 'Success')]
 	public function getDecklistAction($decklist_id, Request $request)
 	{
 		$response = new Response();
@@ -592,32 +512,15 @@ class ApiController extends BaseController
 	}
 
 	/**
-	 * Get the description of all the decklists published at a given date, as an array of JSON objects.
+	 * All the Decklists from One Day
 	 *
-	 * @ApiDoc(
-	 *  section="Decklist",
-	 *  resource=true,
-	 *  description="All the Decklists from One Day",
-	 *  parameters={
-	 *      {"name"="jsonp", "dataType"="string", "required"=false, "description"="JSONP callback"}
-	 *  },
-	 *  requirements={
-     *      {
-     *          "name"="date",
-     *          "dataType"="string",
-     *          "requirement"="\d\d\d\d-\d\d-\d\d",
-     *          "description"="The date, format 'Y-m-d'"
-     *      },
-     *      {
-     *          "name"="_format",
-     *          "dataType"="string",
-     *          "requirement"="json",
-     *          "description"="The format of the returned data. Only 'json' is supported at the moment."
-     *      }
-     *  },
-	 * )
+	 * Get the description of all the decklists published at a given date, as an array of JSON objects.
 	 * @param Request $request
 	 */
+	#[OA\Tag(name: 'Decklist')]
+	#[OA\Parameter(name: 'date', in: 'path', required: true, description: 'The date, format \'Y-m-d\'', schema: new OA\Schema(type: 'string'))]
+	#[OA\Parameter(name: 'jsonp', in: 'query', required: false, description: 'JSONP callback', schema: new OA\Schema(type: 'string'))]
+	#[OA\Response(response: 200, description: 'Success')]
 	public function listDecklistsByDateAction($date, Request $request)
 	{
 		$response = new Response();
@@ -672,32 +575,15 @@ class ApiController extends BaseController
 
 
 	/**
-	 * Get the description of one public Deck
+	 * Load One Deck
 	 *
-	 * @ApiDoc(
-	 *  section="Deck",
-	 *  resource=true,
-	 *  description="Load One Deck",
-	 	 *  parameters={
-	 *      {"name"="jsonp", "dataType"="string", "required"=false, "description"="JSONP callback"}
-	 *  },
-	 *  requirements={
-	 *      {
-	 *          "name"="deck_id",
-	 *          "dataType"="integer",
-	 *          "requirement"="\d+",
-	 *          "description"="The numeric identifier of the deck"
-	 *      },
-	 *      {
-	 *          "name"="_format",
-	 *          "dataType"="string",
-	 *          "requirement"="json",
-	 *          "description"="The format of the returned data. Only 'json' is supported at the moment."
-	 *      }
-	 *  },
-	 * )
+	 * Get the description of one public Deck
 	 * @param Request $request
 	 */
+	#[OA\Tag(name: 'Deck')]
+	#[OA\Parameter(name: 'deck_id', in: 'path', required: true, description: 'The numeric identifier of the deck', schema: new OA\Schema(type: 'integer'))]
+	#[OA\Parameter(name: 'jsonp', in: 'query', required: false, description: 'JSONP callback', schema: new OA\Schema(type: 'string'))]
+	#[OA\Response(response: 200, description: 'Success')]
 	public function getPublicDeckAction($deck_id, Request $request)
 	{
 		$response = new Response();
