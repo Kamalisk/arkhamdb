@@ -22,12 +22,6 @@ admin_show_user:
     defaults:
         _controller: App\Controller\UserAdminController::showAction
         
-admin_user_locked_toggle:
-    path: /user/toggle_locked/{user_id}
-    methods: [POST]
-    defaults:
-        _controller: App\Controller\UserAdminController::toggleLockedAction
-        
 admin_user_decklists_show:
     path: /user/decklists/{user_id}
     methods: [GET]

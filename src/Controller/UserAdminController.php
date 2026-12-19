@@ -49,24 +49,6 @@ class UserAdminController extends BaseController
 		]);
 	}
 	
-	public function toggleLockedAction(Request $request, $user_id)
-	{
-		if (!$this->isCsrfTokenValid('admin-lock-'.$user_id, $request->request->get('_token'))) {
-			throw $this->createAccessDeniedException('Invalid CSRF token.');
-		}
-		$entityManager = $this->getDoctrine()->getManager();
-		/* @var $user \App\Entity\User */
-		$user = $entityManager->getRepository(\App\Entity\User::class)->find($user_id);
-		if(!$user) {
-			throw $this->createNotFoundException("User not found");
-		}
-		
-		$user->setLocked(!$user->isLocked());
-		$entityManager->flush();
-		
-		return $this->redirect($this->generateUrl('admin_show_user', [ 'user_id' => $user->getId() ]));
-	}
-
 	public function decklistsAction($user_id)
 	{
 		$entityManager = $this->getDoctrine()->getManager();

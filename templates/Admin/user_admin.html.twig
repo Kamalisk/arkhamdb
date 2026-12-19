@@ -23,11 +23,6 @@
 	<td></td>
 </tr>
 <tr>
-	<td>Blocked</td>
-	<td>{% if user.locked %}Yes{% else %}No{% endif %}</td>
-	<td><form method="post" action="{{ path('admin_user_locked_toggle',{user_id:user.id}) }}" style="display:inline"><input type="hidden" name="_token" value="{{ csrf_token('admin-lock-' ~ user.id) }}"><button type="submit" class="btn btn-danger">{% if user.locked %}Unblock{% else %}Block{% endif %}</button></form></td>
-</tr>
-<tr>
 	<td>Date of creation</td>
 	<td>{{ user.dateCreation|date('r') }}</td>
 	<td></td>
