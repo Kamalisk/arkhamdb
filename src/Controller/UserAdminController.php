@@ -49,8 +49,11 @@ class UserAdminController extends BaseController
 		]);
 	}
 	
-	public function toggleLockedAction($user_id)
+	public function toggleLockedAction(Request $request, $user_id)
 	{
+		if (!$this->isCsrfTokenValid('admin-lock-'.$user_id, $request->request->get('_token'))) {
+			throw $this->createAccessDeniedException('Invalid CSRF token.');
+		}
 		$entityManager = $this->getDoctrine()->getManager();
 		/* @var $user \App\Entity\User */
 		$user = $entityManager->getRepository(\App\Entity\User::class)->find($user_id);
@@ -79,8 +82,11 @@ class UserAdminController extends BaseController
 		]);
 	}
 	
-	public function deleteDecklistAction($decklist_id)
+	public function deleteDecklistAction(Request $request, $decklist_id)
 	{
+		if (!$this->isCsrfTokenValid('admin-decklist-delete-'.$decklist_id, $request->request->get('_token'))) {
+			throw $this->createAccessDeniedException('Invalid CSRF token.');
+		}
 		$entityManager = $this->getDoctrine()->getManager();
 		
 		/* @var $decklist \App\Entity\Decklist */
@@ -132,8 +138,11 @@ class UserAdminController extends BaseController
 		]);
 	}
 	
-	public function toggleHiddenCommentAction($comment_id)
+	public function toggleHiddenCommentAction(Request $request, $comment_id)
 	{
+		if (!$this->isCsrfTokenValid('admin-comment-hide-'.$comment_id, $request->request->get('_token'))) {
+			throw $this->createAccessDeniedException('Invalid CSRF token.');
+		}
 		$entityManager = $this->getDoctrine()->getManager();
 		/* @var $comment \App\Entity\Comment */
 		$comment = $entityManager->getRepository(\App\Entity\Comment::class)->find($comment_id);
@@ -147,8 +156,11 @@ class UserAdminController extends BaseController
 		return $this->redirect($this->generateUrl('admin_user_comments_show', [ 'user_id' => $comment->getUser()->getId() ]));
 	}
 
-	public function deleteCommentAction($comment_id)
+	public function deleteCommentAction(Request $request, $comment_id)
 	{
+		if (!$this->isCsrfTokenValid('admin-comment-delete-'.$comment_id, $request->request->get('_token'))) {
+			throw $this->createAccessDeniedException('Invalid CSRF token.');
+		}
 		$entityManager = $this->getDoctrine()->getManager();
 		/* @var $comment \App\Entity\Comment */
 		$comment = $entityManager->getRepository(\App\Entity\Comment::class)->find($comment_id);

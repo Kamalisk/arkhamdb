@@ -28,8 +28,8 @@
 	<td>{{ comment.text|raw }}</td>
 	<td>{% if comment.isHidden %}Hidden{% else %}Visible{% endif %}</td>
 	<td>
-		<a href="{{ path('admin_comment_hidden_toggle',{comment_id:comment.id}) }}" class="btn btn-default">{% if comment.isHidden %}Unhide{% else %}Hide{% endif %}</a>
-		<a href="{{ path('admin_comment_delete',{comment_id:comment.id}) }}" class="btn btn-danger">Delete</a>
+		<form method="post" action="{{ path('admin_comment_hidden_toggle',{comment_id:comment.id}) }}" style="display:inline"><input type="hidden" name="_token" value="{{ csrf_token('admin-comment-hide-' ~ comment.id) }}"><button type="submit" class="btn btn-default">{% if comment.isHidden %}Unhide{% else %}Hide{% endif %}</button></form>
+		<form method="post" action="{{ path('admin_comment_delete',{comment_id:comment.id}) }}" style="display:inline" onsubmit="return confirm('Delete this comment? This cannot be undone.')"><input type="hidden" name="_token" value="{{ csrf_token('admin-comment-delete-' ~ comment.id) }}"><button type="submit" class="btn btn-danger">Delete</button></form>
 	</td>
 </tr>
 {% endfor %}

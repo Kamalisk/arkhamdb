@@ -24,7 +24,7 @@ admin_show_user:
         
 admin_user_locked_toggle:
     path: /user/toggle_locked/{user_id}
-    methods: [GET]
+    methods: [POST]
     defaults:
         _controller: App\Controller\UserAdminController::toggleLockedAction
         
@@ -36,7 +36,7 @@ admin_user_decklists_show:
 
 admin_decklist_delete:
     path: /decklist/delete/{decklist_id}
-    methods: [GET]
+    methods: [POST]
     defaults:
         _controller: App\Controller\UserAdminController::deleteDecklistAction
         
@@ -48,13 +48,13 @@ admin_user_comments_show:
 
 admin_comment_hidden_toggle:
     path: /comment/toggle_hidden/{comment_id}
-    methods: [GET]
+    methods: [POST]
     defaults:
         _controller: App\Controller\UserAdminController::toggleHiddenCommentAction
 
 admin_comment_delete:
     path: /comment/delete/{comment_id}
-    methods: [GET]
+    methods: [POST]
     defaults:
         _controller: App\Controller\UserAdminController::deleteCommentAction
         

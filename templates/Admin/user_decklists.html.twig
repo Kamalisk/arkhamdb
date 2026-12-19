@@ -24,7 +24,7 @@
 	<td>{{ decklist.name }}</td>
 	<td>{{ decklist.dateCreation|date('r') }}</td>
 	<td>
-		<a href="{{ path('admin_decklist_delete',{decklist_id:decklist.id}) }}" class="btn btn-danger">Delete</a>
+		<form method="post" action="{{ path('admin_decklist_delete',{decklist_id:decklist.id}) }}" style="display:inline" onsubmit="return confirm('Delete this decklist? This cannot be undone.')"><input type="hidden" name="_token" value="{{ csrf_token('admin-decklist-delete-' ~ decklist.id) }}"><button type="submit" class="btn btn-danger">Delete</button></form>
 	</td>
 </tr>
 {% endfor %}
