@@ -35,9 +35,9 @@ registration:
     flash:
         user_created: 'O utilizador foi criado com sucesso'
     email:
-        subject: 'Bem-vindo(a) %username%!'
+        subject: 'Bem-vindo(a)!'
         message: |
-            Olá %username%!
+            Olá!
 
             Para completar a validação da sua conta, por favor visite o seguinte link: %confirmationUrl%
 
@@ -60,7 +60,7 @@ resetting:
     email:
         subject: 'Recuperar password'
         message: |
-            Olá %username%!
+            Olá!
 
             Para recuperar a password, por favor aceda a %confirmationUrl%
 

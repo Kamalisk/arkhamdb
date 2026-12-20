@@ -35,9 +35,9 @@ registration:
     flash:
         user_created: 'Користувач успішно створений.'
     email:
-        subject: 'Вітаємо %username%!'
+        subject: 'Вітаємо!'
         message: |
-            Вітаємо %username%!
+            Вітаємо!
 
             Для підтверждення Вашої реєстрації, перейдіть за посиланням %confirmationUrl%
 
@@ -62,7 +62,7 @@ resetting:
     email:
         subject: 'Скидання пароля'
         message: |
-            Вітаємо %username%!
+            Вітаємо!
 
             Для скидання пароля - будь ласка, перейдіть за посиланням %confirmationUrl%
 

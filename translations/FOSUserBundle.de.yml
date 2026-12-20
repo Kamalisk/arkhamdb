@@ -35,9 +35,9 @@ registration:
     flash:
         user_created: 'Der Benutzer wurde erfolgreich erstellt.'
     email:
-        subject: 'Willkommen %username%!'
+        subject: 'Willkommen!'
         message: |
-            Hallo %username%!
+            Hallo!
 
             Besuchen Sie bitte folgende Seite, um Ihr Benutzerkonto zu bestätigen: %confirmationUrl%
 
@@ -61,7 +61,7 @@ resetting:
     email:
         subject: 'Passwort zurücksetzen'
         message: |
-            Hallo %username%!
+            Hallo!
 
             Besuchen Sie bitte folgende Seite, um Ihr Passwort zurückzusetzen: %confirmationUrl%
 

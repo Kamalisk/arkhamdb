@@ -35,9 +35,9 @@ registration:
     flash:
         user_created: 用户已创建
     email:
-        subject: '%username%，欢迎你'
+        subject: '欢迎你'
         message: |
-            %username%，你好！
+            你好！
 
             要启用你的用户帐号，请访问：%confirmationUrl%
 
@@ -56,7 +56,7 @@ resetting:
     email:
         subject: 重置密码
         message: |
-            %username%，你好！
+            你好！
 
             请访问 %confirmationUrl% 以重置你的帐户密码。
 
