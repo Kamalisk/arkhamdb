@@ -147,9 +147,24 @@ class CardsData
 		return $packs;
 	}
 
+	/** Number of cards per pack id, from one query (cached for the request). */
+	private ?array $cardCountsByPack = null;
+
+	private function cardCountsByPack(): array
+	{
+		if ($this->cardCountsByPack === null) {
+			$this->cardCountsByPack = $this->doctrine->getConnection()
+				->executeQuery('SELECT pack_id, COUNT(*) FROM card GROUP BY pack_id')
+				->fetchAllKeyValue();
+		}
+		return $this->cardCountsByPack;
+	}
+
 	public function allsetsdata($replaced = false)
 	{
 		$list_cycles = $this->doctrine->getRepository(\App\Entity\Cycle::class)->findAll();
+		// Counting with $pack->getCards() would load every card of every pack.
+		$counts = $this->cardCountsByPack();
 		$cycles = array();
 		foreach($list_cycles as $cycle) {
 			$packs = array();
@@ -158,7 +173,7 @@ class CardsData
 				if ($pack->getReplaced() != $replaced){
 					continue;
 				}
-				$real = count($pack->getCards());
+				$real = (int) ($counts[$pack->getId()] ?? 0);
 				$sreal += $real;
 				$max = $pack->getSize();
 				$smax += $max;
