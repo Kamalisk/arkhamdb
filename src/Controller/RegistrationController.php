@@ -48,15 +48,6 @@ class RegistrationController extends AbstractController
         $user = new User();
         $form = $this->container->get('form.factory')->createNamed('fos_user_registration_form', RegistrationFormType::class, $user);
 
-        // Kept from the 3.4 site: silently refuse odd usernames.
-        $submitted = $request->request->all()['fos_user_registration_form'] ?? null;
-        if (is_array($submitted) && is_string($submitted['username'] ?? null)) {
-            if (preg_match('/[ |\\\\\/:@<>]/m', $submitted['username'])
-                || preg_match_all('/[A-Z]/', $submitted['username']) > 3) {
-                return $this->redirectToRoute('fos_user_registration_register');
-            }
-        }
-
         // Without a reCAPTCHA response (first visit) just show the form.
         if (!$this->recaptcha->hasResponse($request)) {
             return $this->render('Account/Registration/register.html.twig', ['form' => $form->createView()]);
