@@ -113,6 +113,9 @@ class ApiController extends BaseController
 
 		//$card = $this->getDoctrine()->getRepository(\App\Entity\Card::class)->findOneBy(array("code" => $card_code));
 		$card = $this->getDoctrine()->getRepository(\App\Entity\Card::class)->findByCode($card_code);
+		if (!$card) {
+			throw $this->createNotFoundException('No card with code '.$card_code);
+		}
 
 		// check the last-modified-since header
 
@@ -166,6 +169,9 @@ class ApiController extends BaseController
 		$jsonp = $request->query->get('jsonp');
 
 		$card = $this->getDoctrine()->getRepository(\App\Entity\Card::class)->findOneBy(array("code" => $card_code));
+		if (!$card) {
+			throw $this->createNotFoundException('No card with code '.$card_code);
+		}
 		$faqs = $this->get('cards_data')->get_faqs($card);
 		// check the last-modified-since header
 
