@@ -7,6 +7,10 @@ use Gedmo\Mapping\Annotation as Gedmo;
 
 #[ORM\Entity()]
 #[ORM\Table(name: 'decklist')]
+#[ORM\Index(name: 'idx_perf_name_canonical', columns: ['name_canonical'])]
+#[ORM\Index(name: 'idx_perf_date', columns: ['date_creation'])]
+#[ORM\Index(name: 'idx_perf_votes', columns: ['nb_votes', 'date_creation'])]
+#[ORM\Index(name: 'idx_perf_favorites', columns: ['nb_favorites', 'date_creation'])]
 class Decklist extends \App\Model\ExportableDeck implements \JsonSerializable
 {
 	/**
