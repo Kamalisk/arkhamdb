@@ -2,3 +2,7 @@
 # the 3.4 site.
 fos_js_routing:
     routes_to_expose: ['.*']
+    # /js/routing is loaded on every page; routes only change with a deploy.
+    cache_control:
+        public: true
+        maxage: 3600

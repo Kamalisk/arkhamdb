@@ -68,3 +68,31 @@ DirectoryIndex index.php
         # RedirectTemp cannot be used instead
     </IfModule>
 </IfModule>
+
+# --- Browser caching and compression for static files ---------------------------
+# Only for files Apache serves itself: PHP responses (rewritten to /index.php) set
+# their own Cache-Control, and the URI patterns below never match /index.php.
+# Only 200 responses, so a 404 during a deploy (page newer than its assets) isn't
+# cached. Needs mod_headers (a2enmod headers); without it these rules are skipped.
+<IfModule mod_headers.c>
+    # AssetMapper output: the file name contains a hash of its content, so a URL
+    # never changes content. A changed file gets a new name in the (uncached) HTML.
+    Header set Cache-Control "public, max-age=31536000, immutable" "expr=%{REQUEST_STATUS} == 200 && %{REQUEST_URI} =~ m#^/assets/#"
+    # Card images: a scan can be replaced under the same name, so a week, then
+    # the browser checks the ETag.
+    Header set Cache-Control "public, max-age=604800" "expr=%{REQUEST_STATUS} == 200 && %{REQUEST_URI} =~ m#^/bundles/cards/#"
+    # Other fixed-name files: icons, bundle JS, deckbuilder suggestions.
+    Header set Cache-Control "public, max-age=86400" "expr=%{REQUEST_STATUS} == 200 && %{REQUEST_URI} =~ m#^/(favicon\.ico|icon-[a-z0-9-]+\.png|robots\.txt|sugg-[^/]+\.json|bundles/fosjsrouting/)#"
+</IfModule>
+
+# Compression. An AddOutputFilterByType here REPLACES the server-wide list for this
+# folder, so the full list is repeated: text and JS as usual, plus JSON (suggestion
+# files: 2.3 MB -> 40 KB) and SVG fonts. Responses PHP already gzipped are left alone.
+<IfModule mod_filter.c>
+    <IfModule mod_deflate.c>
+        AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css
+        AddOutputFilterByType DEFLATE application/javascript application/x-javascript application/ecmascript text/javascript
+        AddOutputFilterByType DEFLATE application/xml application/rss+xml
+        AddOutputFilterByType DEFLATE application/json image/svg+xml
+    </IfModule>
+</IfModule>
