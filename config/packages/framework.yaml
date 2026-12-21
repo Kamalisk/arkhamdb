@@ -6,6 +6,10 @@ framework:
     # Note that the session will be started ONLY if you read or write from it.
     session:
         cookie_lifetime: 604800
+        # Session files in the checkout's var/ (not PHP's default temp folder), so they
+        # survive the PHP container being recreated. PHP's own gc removes old files.
+        handler_id: session.handler.native_file
+        save_path: '%kernel.project_dir%/var/sessions/%kernel.environment%'
 
     #esi: true
     #fragments: true
