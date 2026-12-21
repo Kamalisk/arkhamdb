@@ -4,6 +4,7 @@ namespace App\EventListener;
 
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
 
 /**
@@ -22,6 +23,24 @@ final class OAuth2ErrorResponseListener
             || $response->getStatusCode() !== 401
             || !str_starts_with($request->getPathInfo(), '/api/oauth2')
             || str_contains((string) $response->headers->get('Content-Type'), 'json')) {
+            return;
+        }
+
+        // Transition from the 3.4 site: a token it issued (no dots; league's
+        // tokens are JWTs) on GET /decks gets a plain-text 401. An app read
+        // the JSON error there as an empty deck list instead of asking the
+        // user to authorize again. Remove once the old tokens have expired.
+        $authorization = (string) $request->headers->get('Authorization', '');
+        if ('/api/oauth2/decks' === $request->getPathInfo()
+            && str_starts_with($authorization, 'Bearer ')
+            && !str_contains(substr($authorization, 7), '.')) {
+            $event->setResponse(new Response('The access token provided is invalid.', 401, [
+                'Content-Type' => 'text/plain; charset=UTF-8',
+                'WWW-Authenticate' => 'Bearer realm="Service", error="invalid_grant", error_description="The access token provided is invalid."',
+                'Cache-Control' => 'no-store, private',
+                'Access-Control-Allow-Origin' => '*',
+            ]));
+
             return;
         }
 
