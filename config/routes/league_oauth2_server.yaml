@@ -1,0 +1,11 @@
+# The OAuth endpoints keep the 3.4 site's URLs and route names
+# (FOSOAuthServerBundle's), so registered apps don't need changes.
+fos_oauth_server_authorize:
+    path: /oauth/v2/auth
+    methods: [GET, POST]
+    controller: league.oauth2_server.controller.authorization::indexAction
+
+fos_oauth_server_token:
+    path: /oauth/v2/token
+    methods: [GET, POST]
+    controller: league.oauth2_server.controller.token::indexAction

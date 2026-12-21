@@ -1,0 +1,179 @@
+{% extends 'layout.html.twig' %}
+{% import "macros.html.twig" as macros %}
+
+{% block javascripts %}
+	<script src="{{ asset('js/ui.deckview.js') }}"></script>
+	<script type="text/javascript">
+	var slot_names = {
+		'Accessory': '{% trans %}Accessory{% endtrans %}',
+		'Body': '{% trans %}Body{% endtrans %}',
+		'Arcane': '{% trans %}Arcane{% endtrans %}',
+		'Arcane x2': '{% trans %}Arcane x2{% endtrans %}',
+		'Hand': '{% trans %}Hand{% endtrans %}',
+		'Hand x2': '{% trans %}Hand x2{% endtrans %}',
+		'Ally': '{% trans %}Ally{% endtrans %}',
+		'Tarot': '{% trans %}Tarot{% endtrans %}',
+	};
+	app.deck && app.deck.init({{ deck|json_encode|raw }});
+	app.deck_history && app.deck_history.init({{ deck.history|json_encode|raw }}, {{ deck.previousDeck ? deck.previousDeck.meta|raw : ''}});
+
+	function copy() {
+		/* Get the text field */
+		var copyText = document.getElementById("copy_deck_id");
+
+		/* Select the text field */
+		copyText.select();
+		copyText.setSelectionRange(0, 99999); /*For mobile devices*/
+
+		/* Copy the text inside the text field */
+		document.execCommand("copy");
+
+		/* Alert the copied text */
+		alert("Copied the deck ID: " + copyText.value);
+
+
+	}
+	</script>
+{% endblock %}
+
+{% block body %}
+<div class="main white container">
+
+	<div class="row">
+		<div class="col-md-12">
+			<h1 style="border-bottom:1px solid lightgray">{{ deck.name }}</h1>
+			{% if deck.problem %}
+			<div class="alert alert-danger" role="alert">{{ deck_validation_helper.problemLabel(deck.problem) }}</div>
+			{% endif %}
+		</div>
+	</div>
+
+	<div class="row">
+
+		<!-- Deck Contents -->
+		<div class="col-md-6" id="deck">
+		</div>
+		<!-- End Deck Contents -->
+
+		<!-- Build Controls -->
+		<div class="col-md-6 hidden-print">
+
+			<div style="margin-bottom:20px" id="btn-group-deck">
+				<div style="margin-bottom:5px">
+					<div style="margin-bottom:5px">
+					{% if is_owner and editable %}
+					<a href="{{ path('deck_edit', {deck_id:deck_id}) }}" class="btn btn-primary"><span class="fa fa-pencil"></span> Edit</a>
+					<a href="{{ path('deck_publish_form', {deck_id:deck_id}) }}" id="btn-publish" class="btn btn-success"><span class="fa fa-share"></span> Publish</a>
+					{% if deck.previousDeck or deck.nextDeck %}
+
+					{% else %}
+						<button type="button" id="btn-delete" class="btn btn-danger"><span class="fa fa-trash"></span> Delete</button>
+					{% endif %}
+					<button type="button" id="btn-upgrade" class="btn btn-danger"><span class="fa fa-arrow-up"></span> Upgrade</button>
+					{% endif %}
+
+					<a href="{{ path('deck_clone', {deck_id:deck_id}) }}" id="btn-clone" class="btn btn-info"><span class="fa fa-clone"></span> Clone</a>
+					</div>
+
+					{% if is_owner and editable %}
+					<div style="margin-bottom:5px">
+					{% if deck.previousDeck or deck.nextDeck %}
+						<button type="button" id="btn-delete" class="btn btn-danger"><span class="fa fa-trash"></span> Delete upgrade only</button>
+						<button type="button" id="btn-delete-all" class="btn btn-danger"><span class="fa fa-trash"></span> Delete all versions</button>
+					{% else %}
+
+					{% endif %}
+					</div>
+					{% endif %}
+
+					<div style="margin-bottom:5px">
+						<button type="button" id="btn-print" class="btn btn-default"><span class="fa fa-print"></span> Print</button>
+						<div class="btn-group">
+							<button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown">
+								<span class="fa fa-download"></span> Download <span class="caret"></span>
+							</button>
+							<ul class="dropdown-menu" role="menu">
+								<li><a href="{{ path('deck_export_text', {deck_id:deck_id}) }}">Text file</a></li>
+								<li><a {% if not octgnable %} onclick="window.alert('Warning: Some cards from this deck are missing OCTGN IDs (most likely the latest cards or the special random basic weakness card)')" {% endif %}href="{{ path('deck_export_octgn', {deck_id:deck_id}) }}">Octgn file</a></li>
+							</ul>
+						</div>
+					</div>
+				</div>
+			</div>
+			<style>
+				.subtext {
+					font-size: 0.8em;
+					margin: 0;
+					padding: 0;
+					margin-left: 5px;
+					color: grey;
+					display: block;
+				}
+			</style>
+			{% if is_public %}
+			<div>
+			<p class="">
+				<span class="fa fa-globe"></span>
+				This deck can be shared using this <a href="{{ path('deck_view',{deck_id:deck.id}) }}">Link</a>
+				[ Deck ID: {{deck.id}}<input style="position: absolute; left: -999em;" type="text" value="{{deck.id}}" id="copy_deck_id">
+				<span class="fa fa-copy" style="cursor: pointer;" onclick="copy()" ></span> ]
+				{% if is_owner %}
+				<span class="subtext">All your decks are set to public, change this is in <a href="{{ path('user_profile_edit') }}">user settings</a></span>
+				{% endif %}
+			</p>
+			</div>
+			{% else %}
+			<p>
+				<span class="fa fa-shield"></span> This is deck is private
+				{% if is_owner %}
+				<span class="subtext">All your decks are set to private, change this is in <a href="{{ path('user_profile_edit') }}">user settings</a></span>
+				{% endif %}
+			</p>
+			{% endif %}
+
+			<p>
+				Version {{ deck.version }}
+			</p>
+
+			<!-- Description -->
+			<div class="panel panel-default">
+			  <div class="panel-heading">
+			    <h3 class="panel-title">Description</h3>
+			  </div>
+			  <div class="panel-body" id="description">
+			  </div>
+			</div>
+			<!-- Description -->
+
+			{% include 'Builder/deck-charts.html.twig' %}
+			{% include 'Builder/draw-simulator.html.twig' %}
+
+			<!-- Published decklists Table -->
+			<table class="table table-condensed" id="table-predecessor">
+				<thead>
+					<tr><th colspan="4"><span class="fa fa-share"></span> Published versions</th></tr>
+				</thead>
+				<tbody>
+				{% if deck.children|length %}
+				{% for decklist in deck.children %}
+					{{ macros.decklist_table_row(decklist) }}
+				{% endfor %}
+				{% else %}
+					<tr><td>None.</td></tr>
+				{% endif %}
+				</tbody>
+			</table>
+			<!-- Published decklists Table -->
+
+		</div>
+		<!-- End Build Controls -->
+
+	</div><!-- .row -->
+</div><!-- .container -->
+
+{% include 'Modale/odds.html.twig' %}
+{% include 'Modale/delete.html.twig' %}
+{% include 'Modale/upgrade.html.twig' %}
+{% include 'Modale/export.html.twig' %}
+
+{% endblock %}

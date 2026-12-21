@@ -1,0 +1,25 @@
+# API documentation at /api/doc (JSON spec at /api/doc.json), built from
+# the OpenAPI attributes on ApiController and Oauth2Controller.
+nelmio_api_doc:
+    documentation:
+        info:
+            title: ArkhamDB API
+            description: Public card, pack and decklist data, and the OAuth2 API for decks and collections.
+            version: 1.0.0
+        components:
+            securitySchemes:
+                oauth2:
+                    type: oauth2
+                    flows:
+                        authorizationCode:
+                            authorizationUrl: /oauth/v2/auth
+                            tokenUrl: /oauth/v2/token
+                            refreshUrl: /oauth/v2/token
+                            scopes:
+                                decks: Read, create, change and delete your decks and collection
+    # The endpoints the 3.4 site documented: the public API (except
+    # /api/public/user/info) and the OAuth2 API. Paths are shown without
+    # the .{_format} suffix (always .json).
+    areas:
+        path_patterns:
+            - ^/api/(oauth2/|public/(?!user/info$))

@@ -1,0 +1,32 @@
+{% extends 'Admin/base.html.twig' %}
+
+{% block content -%}
+<h1>User Decklists</h1>
+
+{% for label, flashes in app.session.flashbag.all %}
+    {% for flash in flashes %}
+        <div class="alert alert-{{ label }}">
+            {{ flash }}
+        </div>
+    {% endfor %}
+{% endfor %}
+
+<table class="table">
+<thead>
+<tr>
+	<th>Decklist</th>
+	<th>Date</th>
+	<th>Action</th>
+</tr>
+</thead>
+{% for decklist in user.decklists %}
+<tr>
+	<td>{{ decklist.name }}</td>
+	<td>{{ decklist.dateCreation|date('r') }}</td>
+	<td>
+		<form method="post" action="{{ path('admin_decklist_delete',{decklist_id:decklist.id}) }}" style="display:inline" onsubmit="return confirm('Delete this decklist? This cannot be undone.')"><input type="hidden" name="_token" value="{{ csrf_token('admin-decklist-delete-' ~ decklist.id) }}"><button type="submit" class="btn btn-danger">Delete</button></form>
+	</td>
+</tr>
+{% endfor %}
+</table>    
+{% endblock %}

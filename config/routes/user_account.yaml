@@ -1,0 +1,88 @@
+# Login, registration, password reset and profile pages. Route names and
+# paths are the ones FOSUserBundle used on the 3.4 site, so links in emails,
+# templates and the JS (Routing.generate) keep working.
+
+fos_user_security_login:
+    path: /login
+    methods: [GET, POST]
+    controller: App\Controller\SecurityController::loginAction
+
+fos_user_security_check:
+    path: /login_check
+    methods: [POST]
+    controller: App\Controller\SecurityController::checkAction
+
+fos_user_security_logout:
+    path: /logout
+    methods: [GET, POST]
+    controller: App\Controller\SecurityController::logoutAction
+
+oauth_server_auth_login:
+    path: /oauth/v2/auth_login
+    controller: App\Controller\SecurityController::oauthLoginAction
+
+oauth_server_auth_login_check:
+    path: /oauth/v2/auth_login_check
+    controller: App\Controller\SecurityController::checkAction
+
+fos_user_registration_register:
+    path: /register/
+    methods: [GET, POST]
+    controller: App\Controller\RegistrationController::registerAction
+
+fos_user_registration_check_email:
+    path: /register/check-email
+    methods: [GET]
+    controller: App\Controller\RegistrationController::checkEmailAction
+
+# Signed link from the confirmation email (verify-email-bundle).
+fos_user_registration_confirm:
+    path: /register/confirm
+    methods: [GET]
+    controller: App\Controller\RegistrationController::confirmAction
+
+# Links in confirmation emails sent by the 3.4 site.
+fos_user_registration_confirm_legacy:
+    path: /register/confirm/{token}
+    methods: [GET]
+    controller: App\Controller\RegistrationController::legacyConfirmAction
+
+fos_user_registration_confirmed:
+    path: /register/confirmed
+    methods: [GET]
+    controller: App\Controller\RegistrationController::confirmedAction
+
+fos_user_resetting_request:
+    path: /resetting/request
+    methods: [GET]
+    controller: App\Controller\ResettingController::requestAction
+
+fos_user_resetting_send_email:
+    path: /resetting/send-email
+    methods: [POST]
+    controller: App\Controller\ResettingController::sendEmailAction
+
+fos_user_resetting_check_email:
+    path: /resetting/check-email
+    methods: [GET]
+    controller: App\Controller\ResettingController::checkEmailAction
+
+fos_user_resetting_reset:
+    path: /resetting/reset/{token}
+    methods: [GET, POST]
+    controller: App\Controller\ResettingController::resetAction
+
+fos_user_profile_show:
+    path: /profile/
+    methods: [GET]
+    controller: App\Controller\ProfileController::showAction
+
+fos_user_profile_edit:
+    path: /profile/edit
+    methods: [GET, POST]
+    controller: App\Controller\ProfileController::editAction
+
+fos_user_change_password:
+    path: /profile/change-password
+    methods: [GET, POST]
+    controller: App\Controller\ProfileController::changePasswordAction

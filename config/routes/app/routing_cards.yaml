@@ -1,0 +1,38 @@
+
+cards_list:
+    path: /set/{pack_code}/{view}/{decks}/{sort}/{page}
+    defaults:
+        _controller: App\Controller\SearchController::listAction
+        view: list
+        decks: all
+        sort: set
+        page: 1
+
+cards_zoom:
+    path: /card/{card_code}
+    defaults:
+        _controller: App\Controller\SearchController::zoomAction
+
+cards_cycle:
+    path: /cycle/{cycle_code}/{view}/{decks}/{sort}/{page}
+    defaults:
+        _controller: App\Controller\SearchController::cycleAction
+        view: list
+        decks: all
+        sort: faction
+        page: 1
+
+cards_search:
+    path: /search
+    defaults:
+        _controller: App\Controller\SearchController::formAction
+
+cards_find:
+    path: /find
+    defaults:
+        _controller: App\Controller\SearchController::findAction
+
+cards_processSearchForm:
+    path: /process
+    defaults:
+        _controller: App\Controller\SearchController::processAction

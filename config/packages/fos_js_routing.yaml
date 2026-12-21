@@ -1,0 +1,4 @@
+# The site's JS builds URLs with Routing.generate() for any route, as on
+# the 3.4 site.
+fos_js_routing:
+    routes_to_expose: ['.*']
