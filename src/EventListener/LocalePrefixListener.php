@@ -12,7 +12,7 @@ use Symfony\Component\HttpKernel\KernelEvents;
  * Replaces JMSI18nRoutingBundle's "hosts" strategy. Runs after the router (32)
  * and before Symfony's LocaleListener (16) / LocaleAwareListener (15), so the
  * translator and the Gedmo translatable listener get the same locale.
- * Other hosts (arkhamdb.com, new.arkhamdb.com, ...) keep the default locale.
+ * Other hosts (arkhamdb.com, staging.example.com, ...) keep the default locale.
  */
 #[AsEventListener(event: KernelEvents::REQUEST, method: 'onKernelRequest', priority: 20)]
 class LocalePrefixListener
@@ -27,7 +27,7 @@ class LocalePrefixListener
 		$request = $event->getRequest();
 		$domainPieces = explode('.', $request->getHost());
 
-		// es.arkhamdb.com, and es.new.arkhamdb.com for the new site
+		// es.arkhamdb.com, or es.staging.example.com on a staging host
 		if (count($domainPieces) < 3) {
 			return;
 		}

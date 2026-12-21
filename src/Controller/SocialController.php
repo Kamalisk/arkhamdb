@@ -764,7 +764,7 @@ class SocialController extends BaseController
 			foreach($spool as $email => $view) {
 				$message = (new \Symfony\Component\Mime\Email())
 				->subject("[arkhamdb] New comment")
-				->from(new \Symfony\Component\Mime\Address("noreply@arkhamdb.com", "ArkhamDB"))
+				->from(new \Symfony\Component\Mime\Address($this->getParameter('email_sender_address'), $this->getParameter('email_sender_name')))
 				->to($email)
 				->html($this->renderView($view, $email_data));
 				$this->get('mailer')->send($message);

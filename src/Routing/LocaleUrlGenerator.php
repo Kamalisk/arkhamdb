@@ -12,7 +12,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
  * LocalePrefixListener does the reverse: it reads the locale from the host.
  *
  * The base host is the current host with any locale label removed, so this works
- * on arkhamdb.com, new.arkhamdb.com and in the console (DEFAULT_URI).
+ * on arkhamdb.com, on a staging host such as staging.example.com, and in the console (DEFAULT_URI).
  */
 class LocaleUrlGenerator
 {

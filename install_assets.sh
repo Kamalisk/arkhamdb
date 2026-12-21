@@ -3,7 +3,7 @@
 # files) and link the card images. Dev mode serves assets/ directly: don't
 # compile there, or delete public/assets/ again afterwards.
 # Usage: ./install_assets.sh [path to the card images]
-#   e.g. ./install_assets.sh /home/azeroth/cards/arkhamdb-card-images
+#   e.g. ./install_assets.sh /srv/arkhamdb-card-images
 # PHP: uses ./php.sh if present (a local wrapper), else `php`; or set PHP=...
 set -e
 cd "$(dirname "$0")"
