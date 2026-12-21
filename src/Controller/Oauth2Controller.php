@@ -64,6 +64,9 @@ class Oauth2Controller extends BaseController
 
 		/* @var $deck Deck */
 		$deck = $this->getDoctrine()->getRepository(\App\Entity\Deck::class)->find($id);
+		if (!$deck) {
+			throw $this->createNotFoundException('Deck not found.');
+		}
 
 		if($deck->getUser()->getId() !== $this->getUser()->getId() &&
 			!$deck->getUser()->getIsShareDecks()) {
@@ -468,6 +471,12 @@ class Oauth2Controller extends BaseController
 
 		// A deck ID was provided, so we lookup the deck that is being modified.
 		$deck = $this->getDoctrine()->getRepository(\App\Entity\Deck::class)->find($id);
+		if (!$deck) {
+			return new JsonResponse([
+				'success' => FALSE,
+				'msg' => 'The deck could not be found'
+			], 404);
+		}
 		if($deck->getUser()->getId() !== $this->getUser()->getId()) {
 			return new JsonResponse([
 				'success' => FALSE,
@@ -655,6 +664,9 @@ class Oauth2Controller extends BaseController
 	{
 		/* @var $deck Deck */
 		$deck = $this->getDoctrine()->getRepository(\App\Entity\Deck::class)->find($id);
+		if (!$deck) {
+			throw $this->createNotFoundException('Deck not found.');
+		}
 		if ($this->getUser()->getId() !== $deck->getUser()->getId()) {
 			throw $this->createAccessDeniedException("Access denied to this object.");
 		}
@@ -684,7 +696,7 @@ class Oauth2Controller extends BaseController
 				$precedent_id = null;
 			}
 		}
-		$precedent = $precedent_id ? $em->getRepository(\App\Entity\Decklist::class)->find($precedent_id) : null;
+		$precedent = $precedent_id ? $this->getDoctrine()->getManager()->getRepository(\App\Entity\Decklist::class)->find($precedent_id) : null;
 
         try
         {
