@@ -281,20 +281,24 @@ public function upgradeDeck($deck, $xp, $previous_deck, $upgrades, $exiles)
   */
 	public function deleteDeck(Deck $deck, $recursive = false)
 	{
-			$em = $this->doctrine;
-			if ($previousDeck = $deck->getPreviousDeck()) {
-					$previousDeck->setNextDeck(null);
-					$deck->setPreviousDeck(null);
-					if ($recursive) {
-							$this->deleteDeck($previousDeck, $recursive);
-					}
-			}
+		$em = $this->doctrine;
+		$previousDeck = $deck->getPreviousDeck();
+		if ($previousDeck) {
+			$previousDeck->setNextDeck(null);
+			$deck->setPreviousDeck(null);
+		}
 
-			foreach ($deck->getChildren() as $decklist) {
-					$decklist->setParent(null);
-			}
+		foreach ($deck->getChildren() as $decklist) {
+			$decklist->setParent(null);
+		}
 
-			$em->remove($deck);
+		// One version per flush, newest first: see Oauth2Controller::deleteDeck.
+		$em->remove($deck);
+		$em->flush();
+
+		if ($recursive && $previousDeck) {
+			$this->deleteDeck($previousDeck, $recursive);
+		}
 	}
 
 	public function getUnsavedChanges($deck)

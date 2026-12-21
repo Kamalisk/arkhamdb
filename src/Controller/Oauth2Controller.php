@@ -733,19 +733,26 @@ class Oauth2Controller extends BaseController
     private function deleteDeck(Deck $deck, $recursive = false)
     {
         $em = $this->getDoctrine()->getManager();
-        if ($previousDeck = $deck->getPreviousDeck()) {
+        $previousDeck = $deck->getPreviousDeck();
+        if ($previousDeck) {
             $previousDeck->setNextDeck(null);
             $deck->setPreviousDeck(null);
-            if ($recursive) {
-                $this->deleteDeck($previousDeck, $recursive);
-            }
         }
 
         foreach ($deck->getChildren() as $decklist) {
             $decklist->setParent(null);
         }
 
+        // One version per flush, newest first. deck.previous_deck is ON DELETE
+        // CASCADE, and ORM 3 skips the unlinking UPDATE of entities it deletes,
+        // so removing several versions in one flush could make MySQL delete a
+        // deck before its slots.
         $em->remove($deck);
+        $em->flush();
+
+        if ($recursive && $previousDeck) {
+            $this->deleteDeck($previousDeck, $recursive);
+        }
     }
 
     /**
