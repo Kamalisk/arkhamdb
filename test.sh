@@ -1,7 +1,7 @@
 #!/bin/sh
 # Run the unit tests (phpunit.dist.xml). Extra arguments go to PHPUnit.
-# PHP: set PHP to another PHP 8.4 binary or wrapper if `php` isn't one.
+# PHP: uses ./php.sh if present (a local wrapper), else `php`; or set PHP=...
 set -e
 cd "$(dirname "$0")"
-PHP=${PHP:-php}
+[ -n "$PHP" ] || { [ -x ./php.sh ] && PHP=./php.sh || PHP=php; }
 $PHP vendor/bin/phpunit "$@"

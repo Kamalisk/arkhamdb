@@ -4,10 +4,10 @@
 # compile there, or delete public/assets/ again afterwards.
 # Usage: ./install_assets.sh [path to the card images]
 #   e.g. ./install_assets.sh /home/azeroth/cards/arkhamdb-card-images
-# PHP: set PHP to another PHP 8.4 binary or wrapper if `php` isn't one.
+# PHP: uses ./php.sh if present (a local wrapper), else `php`; or set PHP=...
 set -e
 cd "$(dirname "$0")"
-PHP=${PHP:-php}
+[ -n "$PHP" ] || { [ -x ./php.sh ] && PHP=./php.sh || PHP=php; }
 $PHP bin/console asset-map:compile
 if [ -n "$1" ]; then
     mkdir -p public/bundles

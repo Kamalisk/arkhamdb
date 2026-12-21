@@ -47,3 +47,5 @@ tags
 /assets/vendor/
 ###< symfony/asset-mapper ###
 /.env.local.devdb
+# Local wrapper standing in for `php` (see data.sh)
+/php.sh
