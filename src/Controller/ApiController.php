@@ -35,7 +35,11 @@ class ApiController extends BaseController
 
 		$jsonp = $request->query->get('jsonp');
 
-		$list_packs = $this->getDoctrine()->getRepository(\App\Entity\Pack::class)->findAll();
+		$em = $this->getDoctrine()->getManager();
+		// Same query (and so the same order) as before. Loading all cycles in one go
+		// fills in $pack->getCycle() without one query per pack.
+		$list_packs = $em->getRepository(\App\Entity\Pack::class)->findAll();
+		$em->getRepository(\App\Entity\Cycle::class)->findAll();
 
 		// check the last-modified-since header
 
@@ -53,10 +57,17 @@ class ApiController extends BaseController
 
 		// build the response
 
+		// Cards per pack in one COUNT query, instead of loading every card of every
+		// pack (~6000 entities) just to count them.
+		$card_counts = array();
+		foreach ($em->createQuery('SELECT IDENTITY(c.pack) AS pack_id, COUNT(c.id) AS n FROM App\Entity\Card c GROUP BY c.pack')->getArrayResult() as $row) {
+			$card_counts[$row['pack_id']] = (int) $row['n'];
+		}
+
 		$packs = array();
 		/* @var $pack \App\Entity\Pack */
 		foreach($list_packs as $pack) {
-			$real = count($pack->getCards());
+			$real = $card_counts[$pack->getId()] ?? 0;
 			$max = $pack->getSize();
 			$packs[] = array(
 					"name" => $pack->getName(),
