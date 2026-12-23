@@ -34,7 +34,9 @@ class DecklistManager
 	protected $start = 0;
 	protected $limit = 30;
 	protected $maxcount = 0;
-	protected $popularityString = '(1+d.nbVotes)/(1 + POWER(DATE_DIFF(CURRENT_TIMESTAMP(), d.dateCreation), 1) )';
+	// votes / (days + 7)^1.8: decks without votes score 0, and decks older than a couple of months fade out.
+	// POWER's base can't be arithmetic in DQL, so shift dateCreation back 7 days instead of adding 7.
+	protected $popularityString = "d.nbVotes / POWER(DATE_DIFF(CURRENT_TIMESTAMP(), DATE_SUB(d.dateCreation, 7, 'day')), 1.8)";
 
 	public function __construct(EntityManagerInterface $doctrine, RequestStack $request_stack, RouterInterface $router, LoggerInterface $logger)
 	{
@@ -106,10 +108,9 @@ class DecklistManager
 	public function findDecklistsByPopularity($withCount = true)
 	{
 		$qb = $this->getQueryBuilder();
-		// votes / (days + 7)^1.8: decks without votes score 0, and decks older than a couple of months fade out.
-		// POWER's base can't be arithmetic in DQL, so shift dateCreation back 7 days instead of adding 7.
-		$qb->addSelect("d.nbVotes / POWER(DATE_DIFF(CURRENT_TIMESTAMP(), DATE_SUB(d.dateCreation, 7, 'day')), 1.8) AS HIDDEN popularity");
+		$qb->addSelect($this->popularityString.' AS HIDDEN popularity');
 		$qb->orderBy('popularity', 'DESC');
+		$qb->addOrderBy('d.dateCreation', 'DESC');
 		return $this->getPaginator($qb->getQuery(), $withCount);
 	}
 
@@ -143,6 +144,7 @@ class DecklistManager
 			$qb->andWhere('LENGTH(d.descriptionHtml) > 199');
 		}
 		$qb->orderBy('popularity', 'DESC');
+		$qb->addOrderBy('d.dateCreation', 'DESC');
 
 		return $this->getPaginator($qb->getQuery());
 	}
@@ -416,6 +418,7 @@ class DecklistManager
 			default:
 				$qb->addSelect($this->popularityString.' AS HIDDEN popularity');
 				$qb->orderBy('popularity', 'DESC');
+				$qb->addOrderBy('d.dateCreation', 'DESC');
 				break;
 		}
 
