@@ -18,7 +18,7 @@ class PowerFunction extends FunctionNode {
 	 */
 	public function getSql(\Doctrine\ORM\Query\SqlWalker $sqlWalker): string {
 		return sprintf(
-				"POW(%s,%d)",
+				"POW(%s,%s)",
 				$this->basePrimary->dispatch($sqlWalker),
 				$this->exponentPrimary->dispatch($sqlWalker)
 				);
