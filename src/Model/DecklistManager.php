@@ -106,7 +106,9 @@ class DecklistManager
 	public function findDecklistsByPopularity($withCount = true)
 	{
 		$qb = $this->getQueryBuilder();
-		$qb->addSelect('(1+d.nbVotes)/(1+POWER(DATE_DIFF(CURRENT_TIMESTAMP(), d.dateCreation), 1.2)) AS HIDDEN popularity');
+		// votes / (days + 7)^1.8: decks without votes score 0, and decks older than a couple of months fade out.
+		// POWER's base can't be arithmetic in DQL, so shift dateCreation back 7 days instead of adding 7.
+		$qb->addSelect("d.nbVotes / POWER(DATE_DIFF(CURRENT_TIMESTAMP(), DATE_SUB(d.dateCreation, 7, 'day')), 1.8) AS HIDDEN popularity");
 		$qb->orderBy('popularity', 'DESC');
 		return $this->getPaginator($qb->getQuery(), $withCount);
 	}
