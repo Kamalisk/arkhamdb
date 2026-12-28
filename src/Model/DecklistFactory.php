@@ -8,7 +8,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use App\Helper\DeckValidationHelper;
 use App\Service\Texts;
 use App\Entity\Decklistslot;
-use App\Entity\SideDecklistslot;
+use App\Entity\SideDecklistSlot;
 
 class DecklistFactory
 {
@@ -84,7 +84,7 @@ class DecklistFactory
 			$decklist->getSlots()->add($decklistslot);
 		}
 		foreach ($deck->getSideSlots() as $slot) {
-			$decklistslot = new SideDecklistslot();
+			$decklistslot = new SideDecklistSlot();
 			$decklistslot->setQuantity($slot->getQuantity());
 			$decklistslot->setCard($slot->getCard());
 			$decklistslot->setDecklist($decklist);
