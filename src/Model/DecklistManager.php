@@ -358,20 +358,31 @@ class DecklistManager
 		}
 		if(!empty($cards_code) || !empty($packs)) {
 			if (!empty($cards_code) ) {
-				foreach ($cards_code as $i => $card_code) {
+				// The packs of the cards searched for are allowed too, but only when there
+				// is a pack filter: without one, they must not become the filter.
+				$hasPackFilter = !empty($packs);
+				// not the keys from the URL: $i ends up in the query
+				foreach (array_values($cards_code) as $i => $card_code) {
 					/* @var $card \App\Entity\Card */
 					$card = $this->doctrine->getRepository(\App\Entity\Card::class)->findOneBy(array('code' => $card_code));
+					if (!$card) {
+						// no such card, so no decklist has it
+						$qb->andWhere('1 = 0');
+						continue;
+					}
 					if ($card->getType()->getCode() == "investigator"){
 						$qb->innerJoin('d.character', "s$i");
 						$qb->andWhere("s$i.code = :card$i");
 						$qb->andWhere("s$i.hidden = false");
 						$qb->setParameter("card$i", $card_code);
-						$packs[] = $card->getPack()->getId();
 					} else {
 						$qb->innerJoin('d.slots', "s$i");
 						$qb->andWhere("s$i.card = :card$i");
-						$qb->andWhere("s$i.card.hidden = false");
+						$qb->innerJoin("s$i.card", "sc$i");
+						$qb->andWhere("sc$i.hidden = false");
 						$qb->setParameter("card$i", $card);
+					}
+					if ($hasPackFilter) {
 						$packs[] = $card->getPack()->getId();
 					}
 				}

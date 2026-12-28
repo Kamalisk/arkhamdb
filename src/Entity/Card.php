@@ -9,6 +9,7 @@ use Gedmo\Mapping\Annotation as Gedmo;
 #[ORM\Entity(repositoryClass: CardRepository::class)]
 #[ORM\Table(name: 'card')]
 #[ORM\UniqueConstraint(name: 'card_code_idx', columns: ['code'])]
+#[ORM\Index(name: 'idx_perf_bonded_to', columns: ['bonded_to'], options: ['lengths' => [100]])]
 #[Gedmo\TranslationEntity(class: Translation::class)]
 class Card implements \Gedmo\Translatable\Translatable
 {

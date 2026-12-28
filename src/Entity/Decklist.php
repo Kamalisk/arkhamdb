@@ -11,6 +11,7 @@ use Gedmo\Mapping\Annotation as Gedmo;
 #[ORM\Index(name: 'idx_perf_date', columns: ['date_creation'])]
 #[ORM\Index(name: 'idx_perf_votes', columns: ['nb_votes', 'date_creation'])]
 #[ORM\Index(name: 'idx_perf_favorites', columns: ['nb_favorites', 'date_creation'])]
+#[ORM\Index(name: 'idx_perf_signature', columns: ['signature', 'date_creation'])]
 class Decklist extends \App\Model\ExportableDeck implements \JsonSerializable
 {
 	/**
