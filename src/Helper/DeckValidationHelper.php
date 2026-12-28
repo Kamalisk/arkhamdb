@@ -168,7 +168,7 @@ class DeckValidationHelper
 		$restrictions = $card->getRestrictions();
 		if ($restrictions){
 			$parsed = $this->parseReqString($restrictions);
-			if ($parsed && $parsed['investigator'] && !isset($parsed['investigator'][$investigator->getCode()]) ){
+			if ($parsed && !empty($parsed['investigator']) && !isset($parsed['investigator'][$investigator->getCode()]) ){
 				return false;
 			}
 		}
@@ -177,7 +177,7 @@ class DeckValidationHelper
 		$requirements = $investigator->getDeckRequirements();
 		if ($requirements) {
 			$parsed = $this->parseReqString($requirements);
-			if ($parsed && $parsed['card'] && isset($parsed['card'][$card->getCode()])) {
+			if ($parsed && isset($parsed['card'][$card->getCode()])) {
 				return true;
 			}
 		}
