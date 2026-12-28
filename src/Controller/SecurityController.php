@@ -29,6 +29,16 @@ class SecurityController extends AbstractController
         ]);
     }
 
+    /**
+     * Check path of the OAuth login form. The firewall handles the POST; only a
+     * GET gets here, from in-app browsers that reopen the address without the
+     * form. Logging in again continues the authorization if it is still pending.
+     */
+    public function oauthCheckAction(): Response
+    {
+        return $this->redirectToRoute('oauth_server_auth_login');
+    }
+
     public function checkAction(): never
     {
         throw new \LogicException('The firewall handles the login form; check form_login in security.yaml.');

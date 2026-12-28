@@ -23,7 +23,8 @@ oauth_server_auth_login:
 
 oauth_server_auth_login_check:
     path: /oauth/v2/auth_login_check
-    controller: App\Controller\SecurityController::checkAction
+    methods: [GET, POST] # GET redirects to the login page
+    controller: App\Controller\SecurityController::oauthCheckAction
 
 fos_user_registration_register:
     path: /register/
