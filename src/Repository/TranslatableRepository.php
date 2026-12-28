@@ -114,6 +114,22 @@ abstract class TranslatableRepository extends ServiceEntityRepository
 	}
 
 	/**
+	 * The current request's locale, as the translatable listener has it (null if there is no listener)
+	 */
+	private function getListenerLocale(): ?string
+	{
+		foreach ($this->getEntityManager()->getEventManager()->getAllListeners() as $listeners) {
+			foreach ($listeners as $listener) {
+				if ($listener instanceof TranslatableListener) {
+					return $listener->getListenerLocale();
+				}
+			}
+		}
+
+		return null;
+	}
+
+	/**
 	 * Returns translated Doctrine query instance
 	 *
 	 * @param QueryBuilder $qb     A Doctrine query builder instance
@@ -123,7 +139,10 @@ abstract class TranslatableRepository extends ServiceEntityRepository
 	 */
 	protected function getTranslatedQuery(QueryBuilder $qb, $locale = null)
 	{
-		$locale = null === $locale ? $this->defaultLocale : $locale;
+		// Always pass the actual locale. Doctrine caches the generated SQL, which has the
+		// locale in it, under a key made from the query and its hints: with a null hint,
+		// all languages would share the SQL of whichever was requested first.
+		$locale = $locale ?? $this->defaultLocale ?? $this->getListenerLocale();
 
 		$query = $qb->getQuery();
 
