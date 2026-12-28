@@ -361,6 +361,9 @@ class SocialController extends BaseController
 
 		if(!is_array($packs)) {
 			$packs = $dbh->executeQuery("select id from pack")->fetchFirstColumn();
+			// The Second Core Set checkbox is not a pack. Without it the form, sent
+			// unchanged, would leave out decks that need more than one core set.
+			$packs[] = "1-2";
 		}
 
 		$categories = [];
