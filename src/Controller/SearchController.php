@@ -265,7 +265,8 @@ class SearchController extends BaseController
 			if ($key == "q"){
 				continue;
 			}
-			$val = $request->query->get($key);
+			// all(): get() refuses arrays, and the faction checkboxes are sent as f[]
+			$val = $request->query->all()[$key] ?? null;
 			if(isset($val) && $val != "") {
 				if(is_array($val)) {
 					if($searchName == "faction" && count($val) == count($factions)) continue;
