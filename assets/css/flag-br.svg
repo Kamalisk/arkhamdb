@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 504" width="720" height="504">
+  <clipPath id="globe"><circle cx="360" cy="252" r="126"/></clipPath>
+  <rect width="720" height="504" fill="#009b3a"/>
+  <polygon points="360,45 675,252 360,459 45,252" fill="#fedf00"/>
+  <circle cx="360" cy="252" r="126" fill="#002776"/>
+  <circle cx="288" cy="504" r="297" fill="none" stroke="#ffffff" stroke-width="18" clip-path="url(#globe)"/>
+</svg>
