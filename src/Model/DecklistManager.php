@@ -37,6 +37,10 @@ class DecklistManager
 	// votes / (days + 7)^1.8: decks without votes score 0, and decks older than a couple of months fade out.
 	// POWER's base can't be arithmetic in DQL, so shift dateCreation back 7 days instead of adding 7.
 	protected $popularityString = "d.nbVotes / POWER(DATE_DIFF(CURRENT_TIMESTAMP(), DATE_SUB(d.dateCreation, 7, 'day')), 1.8)";
+	// The front page spotlight: votes, halved for every year of age, and times 5 in the first year. Newer decks can
+	// pass a very popular old one, but a new deck needs more than a vote or two to beat the well liked ones.
+	// The 2 is quoted because POWER's base can't be a number in DQL.
+	protected $spotlightString = "d.nbVotes * CASE WHEN DATE_DIFF(CURRENT_TIMESTAMP(), d.dateCreation) < 365 THEN 5 ELSE 1 END / POWER('2', (DATE_DIFF(CURRENT_TIMESTAMP(), d.dateCreation) / 365))";
 
 	public function __construct(EntityManagerInterface $doctrine, RequestStack $request_stack, RouterInterface $router, LoggerInterface $logger)
 	{
@@ -136,14 +140,14 @@ class DecklistManager
 		}
 
 		$qb = $this->getQueryBuilder();
-		$qb->addSelect($this->popularityString.' AS HIDDEN popularity');
+		$qb->addSelect($this->spotlightString.' AS HIDDEN spotlight');
 		$qb->innerJoin('d.character', 'investigator');
 		$qb->andWhere('investigator.code IN (:investigator)');
 		$qb->setParameter('investigator', $relatedCards);
 		if ($ignoreEmptyDescriptions){
 			$qb->andWhere('LENGTH(d.descriptionHtml) > 199');
 		}
-		$qb->orderBy('popularity', 'DESC');
+		$qb->orderBy('spotlight', 'DESC');
 		$qb->addOrderBy('d.dateCreation', 'DESC');
 
 		return $this->getPaginator($qb->getQuery());
