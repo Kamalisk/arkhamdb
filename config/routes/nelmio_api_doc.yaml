@@ -1,0 +1,11 @@
+# Same route name as NelmioApiDocBundle 2 on the 3.4 site (linked from the
+# API intro page).
+nelmio_api_doc_index:
+    path: /api/doc
+    methods: [GET]
+    defaults: { _controller: nelmio_api_doc.controller.swagger_ui }
+
+nelmio_api_doc_json:
+    path: /api/doc.json
+    methods: [GET]
+    defaults: { _controller: nelmio_api_doc.controller.swagger }

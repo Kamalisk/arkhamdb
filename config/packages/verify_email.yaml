@@ -1,0 +1,4 @@
+symfonycasts_verify_email:
+    # How long the link in the registration email works. FOSUser's links
+    # never expired; logging in to an unconfirmed account offers a new one.
+    lifetime: 604800 # 7 days

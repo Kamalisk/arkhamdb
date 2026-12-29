@@ -1,0 +1,11 @@
+# Forms and the login form use session-based CSRF tokens, as on the 3.4
+# site. The recipe's stateless tokens check the Origin header against the
+# request's scheme and host, which breaks behind a proxy that changes them.
+framework:
+    form:
+        csrf_protection:
+            token_id: submit
+
+    csrf_protection:
+        stateless_token_ids:
+            - logout

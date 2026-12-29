@@ -1,0 +1,85 @@
+api_packs:
+    path: /packs/
+    methods: [GET]
+    defaults:
+        _controller: App\Controller\ApiController::listPacksAction
+
+api_factions:
+    path: /factions/
+    methods: [GET]
+    defaults:
+        _controller: App\Controller\ApiController::listFactionsAction
+
+api_card:
+    path: /card/{card_code}.{_format}
+    methods: [GET]
+    defaults:
+        _controller: App\Controller\ApiController::getCardAction
+        _format: json
+    requirements:
+        _format: json
+
+api_faq:
+    path: /faq/{card_code}.{_format}
+    methods: [GET]
+    defaults:
+        _controller: App\Controller\ApiController::getFaqAction
+        _format: json
+    requirements:
+        _format: json
+
+api_cards:
+    path: /cards/
+    methods: [GET]
+    defaults:
+        _controller: App\Controller\ApiController::listCardsAction
+
+api_taboos:
+    path: /taboos/
+    methods: [GET]
+    defaults:
+        _controller: App\Controller\ApiController::listTaboosAction
+
+api_cards_pack:
+    path: /cards/{pack_code}.{_format}
+    methods: [GET]
+    defaults:
+        _controller: App\Controller\ApiController::listCardsByPackAction
+        _format: json
+    requirements:
+        _format: json|xml|xlsx|xls
+
+api_decklist:
+    path: /decklist/{decklist_id}.{_format}
+    methods: [GET]
+    defaults:
+        _controller: App\Controller\ApiController::getDecklistAction
+        _format: json
+    requirements:
+        _format: json
+        decklist_id: \d+
+
+api_decklists_by_date:
+    path: /decklists/by_date/{date}.{_format}
+    methods: [GET]
+    defaults:
+        _controller: App\Controller\ApiController::listDecklistsByDateAction
+        _format: json
+    requirements:
+        _format: json
+        date: \d\d\d\d-\d\d-\d\d
+
+api_public_deck:
+    path: /deck/{deck_id}.{_format}
+    methods: [GET]
+    defaults:
+        _controller: App\Controller\ApiController::getPublicDeckAction
+        _format: json
+    requirements:
+        _format: json
+        deck_id: ([a-f0-9]{8}-?[a-f0-9]{4}-?4[a-f0-9]{3}-?[89ab][a-f0-9]{3}-?[a-f0-9]{12}|\d+)
+
+user_info:
+    path: /user/info
+    defaults:
+        _controller: App\Controller\UserController::infoAction

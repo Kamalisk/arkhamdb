@@ -1,0 +1,58 @@
+doctrine:
+    dbal:
+        url: '%env(resolve:DATABASE_URL)%'
+        # Match the live server and the existing utf8mb3 tables exactly, so
+        # Doctrine's schema tools see no difference.
+        server_version: '8.0.46'
+        charset: utf8
+        default_table_options:
+            charset: utf8mb3
+            collate: utf8mb3_unicode_ci
+        # Legacy tables that nothing maps or uses: leave them alone.
+        schema_filter: ~^(?!(card_card|bonded)$)~
+        types:
+            # Removed from DBAL 4; same storage as the 3.4 app.
+            array: App\Doctrine\Type\LegacyArrayType
+            json_array: App\Doctrine\Type\LegacyJsonArrayType
+
+        profiling_collect_backtrace: '%kernel.debug%'
+    orm:
+        validate_xml_mapping: true
+        naming_strategy: doctrine.orm.naming_strategy.underscore
+        auto_mapping: true
+        mappings:
+            App:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Entity'
+                prefix: 'App\Entity'
+        dql:
+            string_functions:
+                replace: App\DQL\ReplaceFunction
+                binary: App\DQL\BinaryFunction
+            numeric_functions:
+                power: App\DQL\PowerFunction
+
+when@test:
+    doctrine:
+        dbal:
+            # "TEST_TOKEN" is typically set by ParaTest
+            dbname_suffix: '_test%env(default::TEST_TOKEN)%'
+
+when@prod:
+    doctrine:
+        orm:
+            query_cache_driver:
+                type: pool
+                pool: doctrine.system_cache_pool
+            result_cache_driver:
+                type: pool
+                pool: doctrine.result_cache_pool
+
+    framework:
+        cache:
+            pools:
+                doctrine.result_cache_pool:
+                    adapter: cache.app
+                doctrine.system_cache_pool:
+                    adapter: cache.system

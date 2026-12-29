@@ -1,17 +1,17 @@
 #!/bin/sh
 # Import card translations from a checkout of https://github.com/Kamalisk/arkhamdb-json-data
-# (expected at /home/azeroth/dump/arkhamdb-json-data, i.e. ../../dump from <site>/www).
-# Locales must match supported_locales in app/config/config.yml.
+# Usage: ./trans.sh path/to/arkhamdb-json-data
+#   or set JSON_DATA=/path/to/arkhamdb-json-data (e.g. in your shell profile) and leave the argument out.
+# Locales must match supported_locales in config/services.yaml (English is the base data).
+# PHP: uses ./php.sh if present (a local wrapper), else `php`; or set PHP=...
 #
-# Note: don't add `translation:update --force` here. It fills new UI strings with
+# Note: don't add `translation:extract --force` (was translation:update) here. It fills new UI strings with
 # "__"-prefixed placeholders (in every language, including English).
-php bin/console app:import:trans -l de ../../dump/arkhamdb-json-data/
-php bin/console app:import:trans -l it ../../dump/arkhamdb-json-data/
-php bin/console app:import:trans -l es ../../dump/arkhamdb-json-data/
-php bin/console app:import:trans -l fr ../../dump/arkhamdb-json-data/
-php bin/console app:import:trans -l ko ../../dump/arkhamdb-json-data/
-php bin/console app:import:trans -l uk ../../dump/arkhamdb-json-data/
-php bin/console app:import:trans -l pl ../../dump/arkhamdb-json-data/
-php bin/console app:import:trans -l ru ../../dump/arkhamdb-json-data/
-php bin/console app:import:trans -l zh ../../dump/arkhamdb-json-data/
-php bin/console app:import:trans -l pt ../../dump/arkhamdb-json-data/
+set -e
+cd "$(dirname "$0")"
+[ -n "$PHP" ] || { [ -x ./php.sh ] && PHP=./php.sh || PHP=php; }
+DATA=${1:-$JSON_DATA}
+[ -n "$DATA" ] || { echo "Usage: $0 path/to/arkhamdb-json-data (or set JSON_DATA)" >&2; exit 1; }
+for locale in de it es fr ko uk pl ru zh pt; do
+    $PHP bin/console app:import:trans -l "$locale" "$DATA"
+done

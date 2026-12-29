@@ -1,0 +1,37 @@
+{% extends 'Admin/base.html.twig' %}
+
+{% block content -%}
+<h1>User Comments</h1>
+
+{% for label, flashes in app.session.flashbag.all %}
+    {% for flash in flashes %}
+        <div class="alert alert-{{ label }}">
+            {{ flash }}
+        </div>
+    {% endfor %}
+{% endfor %}
+
+<table class="table">
+<thead>
+<tr>
+	<th>Decklist</th>
+	<th>Date</th>
+	<th>Comment</th>
+	<th>Status</th>
+	<th>Action</th>
+</tr>
+</thead>
+{% for comment in user.comments %}
+<tr>
+	<td>{{ comment.decklist.name }}</td>
+	<td>{{ comment.dateCreation|date('r') }}</td>
+	<td>{{ comment.text|raw }}</td>
+	<td>{% if comment.isHidden %}Hidden{% else %}Visible{% endif %}</td>
+	<td>
+		<form method="post" action="{{ path('admin_comment_hidden_toggle',{comment_id:comment.id}) }}" style="display:inline"><input type="hidden" name="_token" value="{{ csrf_token('admin-comment-hide-' ~ comment.id) }}"><button type="submit" class="btn btn-default">{% if comment.isHidden %}Unhide{% else %}Hide{% endif %}</button></form>
+		<form method="post" action="{{ path('admin_comment_delete',{comment_id:comment.id}) }}" style="display:inline" onsubmit="return confirm('Delete this comment? This cannot be undone.')"><input type="hidden" name="_token" value="{{ csrf_token('admin-comment-delete-' ~ comment.id) }}"><button type="submit" class="btn btn-danger">Delete</button></form>
+	</td>
+</tr>
+{% endfor %}
+</table>    
+{% endblock %}

@@ -1,0 +1,10 @@
+# https://symfony.com/doc/current/bundles/StofDoctrineExtensionsBundle/index.html
+stof_doctrine_extensions:
+    default_locale: en
+    orm:
+        default:
+            timestampable: true
+            translatable: true
+    class:
+        # Reads/writes the old AppBundle\Entity names in ext_translations.object_class
+        translatable: App\Doctrine\LegacyTranslatableListener
