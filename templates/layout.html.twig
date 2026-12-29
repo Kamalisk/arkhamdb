@@ -92,7 +92,7 @@
                 <span class="lang-sm" lang="{{ app.request.locale | default(default_locale) }}"></span>
                 <span class="caret">
               </a>
-              <ul class="dropdown-menu">
+              <ul class="dropdown-menu language-menu">
                 {% for supported_locale in supported_locales %}
                   <li>
                     <a href="{{ locale_path(_route, _route_params|merge(_get_params), supported_locale) }}">

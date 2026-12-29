@@ -87,6 +87,15 @@ body {
 .tab-content {
 	padding-top: 15px;
 }
+/* Rows of 28px (22 + 2x3 padding): whole pixels at 125% and 150% zoom too, so every flag lines up the same */
+.language-menu > li > a {
+	line-height: 22px;
+}
+/* As high as the flag, so the text is centered on it */
+.language-menu .lang-sm {
+	line-height: 16px;
+}
+
 .dropdown-menu label {
   margin: 0;
 }
