@@ -764,12 +764,12 @@ class CardsData
 			$cardinfo['flavor'] = $this->replaceSymbols($cardinfo['flavor']);
 			if(isset($cardinfo['bonded_to']) && $cardinfo['bonded_count']) {
 				// fetch the bonded cards
-				$bonded_cards = $this->doctrine->getRepository(\App\Entity\Card::class)->findBy(['realName' => $cardinfo['bonded_to']]);
+				$bonded_cards = $this->doctrine->getRepository(\App\Entity\Card::class)->findTranslatedBy(['realName' => $cardinfo['bonded_to']]);
 				if ($bonded_cards && count($bonded_cards) > 0) {
 					$cardinfo['bonded_cards'] = $bonded_cards;
 				}
 			} else {
-				$bonded_cards = $this->doctrine->getRepository(\App\Entity\Card::class)->findBy(['bondedTo' => $cardinfo['real_name']]);
+				$bonded_cards = $this->doctrine->getRepository(\App\Entity\Card::class)->findTranslatedBy(['bondedTo' => $cardinfo['real_name']]);
 				if ($bonded_cards && count($bonded_cards) > 0) {
 					$cardinfo['bonded_cards'] = $bonded_cards;
 				}
@@ -935,7 +935,7 @@ class CardsData
 
     public function get_related($card)
     {
-        $cards = $this->doctrine->getRepository(\App\Entity\Card::class)->findBy(array('realName' => $card->getRealName(), 'hidden' => false), array('position' => 'ASC'));
+        $cards = $this->doctrine->getRepository(\App\Entity\Card::class)->findTranslatedBy(['realName' => $card->getRealName(), 'hidden' => false], ['c.position' => 'ASC']);
 
         $response = $cards;
 
@@ -953,7 +953,10 @@ class CardsData
 					}
 				}
 			}
-			$cards = $this->doctrine->getRepository(\App\Entity\Card::class)->findBy(array('code' => $cardsToFind, 'hidden' => false), array('pack' => 'ASC', 'position' => 'ASC', 'encounter' => 'ASC',));
+			if (!$cardsToFind) {
+				return [];
+			}
+			$cards = $this->doctrine->getRepository(\App\Entity\Card::class)->findTranslatedBy(['code' => $cardsToFind, 'hidden' => false], ['p.id' => 'ASC', 'c.position' => 'ASC', 'e.id' => 'ASC']);
 
 			return $cards;
 		}

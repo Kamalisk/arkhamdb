@@ -106,6 +106,39 @@ class CardRepository extends TranslatableRepository
 		return $this->getResult($qb);
 	}
 
+	/**
+	 * Like findBy(), but in the current language, including the pack, type and faction names
+	 *
+	 * @param array $criteria card field => value, or a list of values
+	 * @param array $orderBy  field with its alias (c.position, p.id) => direction
+	 *
+	 * @return \App\Entity\Card[]
+	 */
+	public function findTranslatedBy(array $criteria, array $orderBy = []): array
+	{
+		$qb = $this->createQueryBuilder('c')
+			->select('c', 'p', 'y', 't', 'b', 'f', 'e')
+			->leftJoin('c.pack', 'p')
+			->leftJoin('p.cycle', 'y')
+			->leftJoin('c.type', 't')
+			->leftJoin('c.subtype', 'b')
+			->leftJoin('c.faction', 'f')
+			->leftJoin('c.encounter', 'e');
+		foreach ($criteria as $field => $value) {
+			$qb->andWhere(is_array($value) ? "c.$field in (:$field)" : "c.$field = :$field");
+			$qb->setParameter($field, $value);
+		}
+		foreach ($orderBy as $field => $direction) {
+			$qb->addOrderBy($field, $direction);
+		}
+
+		// some of these cards may already be loaded in English, through a lazy association:
+		// without a refresh, Doctrine would return those instead of the translated ones
+		return $this->getTranslatedQuery($qb)
+			->setHint(\Doctrine\ORM\Query::HINT_REFRESH, true)
+			->getResult();
+	}
+
 	public function findByRelativePosition($card, $position)
 	{
 		$qb = $this->createQueryBuilder('c')
