@@ -783,6 +783,18 @@ article.review .review-comment {
   }
 }
 
+#owned_packs .select-all,
+#owned_packs .select-none {
+	cursor: pointer;
+}
+
+.pack-section > h3 {
+	margin: 25px 0 15px;
+	padding: 10px 0;
+	border-top: 1px solid #ddd;
+	border-bottom: 1px solid #ddd;
+}
+
 
 /** Deck Builder **/
 

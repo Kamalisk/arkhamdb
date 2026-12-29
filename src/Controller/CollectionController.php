@@ -6,7 +6,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 class CollectionController extends BaseController {
     public function packsAction($reloaduser = false) {
-        $categories = [];
+        // chapter => categories
+        $chapters = [];
         $replaced_categories = [];
         //$categories[] = ["label" => "Core", "packs" => []];
         //
@@ -37,35 +38,39 @@ class CollectionController extends BaseController {
                 }
             } else {
             */
-            $category = ["label" => $cycle->getName(), "packs" => []];
             $replaced_category = ["label" => $cycle->getName(), "packs" => []];
+            $chapter_packs = [];
             foreach ($cycle->getPacks() as $pack) {
+                $chapter = $pack->getChapter() ?: 1;
                 $checked = count($oPacks) ? in_array($pack->getId(), $oPacks) : ($pack->getDateRelease() != null);
                 if ($pack->getReplaced()) {
                     $replaced_category['packs'][] = ["code" => $pack->getCode(), "id" => $pack->getId(), "label" => $pack->getName(), "checked" => $checked, "future" => $pack->getDateRelease() === null];
                 } else {
-                    $category['packs'][] = ["code" => $pack->getCode(), "id" => $pack->getId(), "label" => $pack->getName(), "checked" => $checked, "future" => $pack->getDateRelease() === null];
+                    $chapter_packs[$chapter][] = ["code" => $pack->getCode(), "id" => $pack->getId(), "label" => $pack->getName(), "checked" => $checked, "future" => $pack->getDateRelease() === null];
                 }
                 if ($pack->getCode() == 'core') {
                     $checked = count($oPacks) ? in_array($pack->getId()."-2", $oPacks) : ($pack->getDateRelease() != null);
                     if ($pack->getReplaced()) {
                         $replaced_category["packs"][] = ["code" => $pack->getCode(), "id" => $pack->getId().'-2', "label" => "2", "checked" => $checked, "future" => $pack->getDateRelease() === null];
                     } else {
-                        $category["packs"][] = ["code" => $pack->getCode(), "id" => $pack->getId().'-2', "label" => "2", "checked" => $checked, "future" => $pack->getDateRelease() === null];
+                        $chapter_packs[$chapter][] = ["code" => $pack->getCode(), "id" => $pack->getId().'-2', "label" => "2", "checked" => $checked, "future" => $pack->getDateRelease() === null];
                     }
                 }
             }
 
-            if (count($category['packs']) > 0) {
-                $categories[] = $category;
+            foreach ($chapter_packs as $chapter => $packs) {
+                $chapters[$chapter][] = ["label" => $cycle->getName(), "packs" => $packs];
             }
             if (count($replaced_category['packs']) > 0) {
                 $replaced_categories[] = $replaced_category;
             }
         }
+        // newest chapter first
+        krsort($chapters);
+
         return $this->render('Collection/collection.html.twig', [
             'pagetitle' =>  "My Collection",
-            'categories' => $categories,
+            'chapters' => $chapters,
             'replaced_categories' => $replaced_categories,
             'reloaduser' => $reloaduser
         ]);

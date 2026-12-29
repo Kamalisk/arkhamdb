@@ -6,17 +6,27 @@
         div.show();
     };
 
+    /**
+     * the cycle a select all/none link belongs to, or every cycle of the section when it is in a section header
+     */
+    ui.closest_cycles = function(link) {
+        var cycle = $(link).closest('.cycle');
+        return cycle.length ? cycle : $(link).closest('.pack-section').find('.cycle');
+    };
+
     ui.init_select_buttons = function() {
         $('#owned_packs')
             .on('click', '.select-all', function(e) {
-                var cycle = $(this).closest('.cycle');
-                cycle.find('.btn').addClass('active');
-                ui.update_pack_counting(cycle);
+                ui.closest_cycles(this).each(function() {
+                    $(this).find('label.btn').addClass('active');
+                    ui.update_pack_counting(this);
+                });
             })
             .on('click', '.select-none', function(e) {
-                var cycle = $(this).closest('.cycle');
-                cycle.find('.btn').removeClass('active');
-                ui.update_pack_counting(cycle);
+                ui.closest_cycles(this).each(function() {
+                    $(this).find('label.btn').removeClass('active');
+                    ui.update_pack_counting(this);
+                });
             })
             .on('click', 'label.btn', function() {
                 var cycle = $(this).toggleClass('active').closest('.cycle');
