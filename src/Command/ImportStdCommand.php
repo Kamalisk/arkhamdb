@@ -181,7 +181,7 @@ class ImportStdCommand extends ContainerCommand
 		// get subdirs of files and do this for each file
 		$scanned_directory = array_diff(scandir($path."/pack"), array('..', '.'));
 		foreach($scanned_directory as $dir){
-			$fileSystemIterator = $this->getFileSystemIterator($path."pack/".$dir);
+			$fileSystemIterator = $this->getFileSystemIterator($path."/pack/".$dir);
 			foreach ($fileSystemIterator as $fileinfo) {
 				$imported = array_merge($imported, $this->importCardsJsonFile($fileinfo, $player_only));
 			}
