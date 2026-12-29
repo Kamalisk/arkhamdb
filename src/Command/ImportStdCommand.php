@@ -418,7 +418,7 @@ class ImportStdCommand extends ContainerCommand
 
 		$taboosData = $this->getDataFromFile($fileinfo);
 		foreach($taboosData as $tabooData) {
-			$tabooData['cards'] = json_encode($tabooData['cards']);
+			$tabooData['cards'] = json_encode($this->resolveTabooCards($taboosData, $tabooData));
 			$taboo = $this->getEntityFromData('App\Entity\Taboo', $tabooData, [
 					'code',
 					'name',
@@ -435,6 +435,43 @@ class ImportStdCommand extends ContainerCommand
 		return $result;
 	}
 
+
+	/**
+	 * The full card list of a taboo. With "inherit" (the id of another taboo in the file) that is the
+	 * inherited list plus the taboo's own cards; an own entry replaces the inherited entry for the same card.
+	 */
+	protected function resolveTabooCards(array $taboosData, array $tabooData, array $seen = [])
+	{
+		if(!isset($tabooData['inherit'])) {
+			return $tabooData['cards'];
+		}
+
+		$code = $tabooData['code'];
+		if(in_array($code, $seen, true)) {
+			throw new \Exception("Taboo [$code] inherits from itself");
+		}
+		$seen[] = $code;
+
+		$parent = null;
+		foreach($taboosData as $candidate) {
+			// the oldest taboos have no id in the json, there the code is the id with leading zeros
+			if((int) ($candidate['id'] ?? $candidate['code']) === (int) $tabooData['inherit']) {
+				$parent = $candidate;
+				break;
+			}
+		}
+		if(!$parent) {
+			throw new \Exception("Taboo [$code] inherits from unknown taboo [".$tabooData['inherit']."]");
+		}
+
+		$ownCodes = array_column($tabooData['cards'], 'code');
+		$inherited = array_filter(
+			$this->resolveTabooCards($taboosData, $parent, $seen),
+			fn($card) => !in_array($card['code'], $ownCodes, true)
+		);
+
+		return array_merge(array_values($inherited), $tabooData['cards']);
+	}
 
 	protected function importPacksJsonFile(\SplFileInfo $fileinfo)
 	{
