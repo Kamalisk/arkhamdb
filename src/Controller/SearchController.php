@@ -155,7 +155,9 @@ class SearchController extends BaseController
 
 	public function zoomAction($card_code, Request $request)
 	{
-		$card = $this->getDoctrine()->getRepository(\App\Entity\Card::class)->findOneBy(array("code" => $card_code));
+		// a translated lookup: findOneBy() would load the card in English, and the search in
+		// displayAction() would then get that same English card back from Doctrine
+		$card = $this->getDoctrine()->getRepository(\App\Entity\Card::class)->findAllByCode($card_code);
 		if(!$card) throw $this->createNotFoundException('Sorry, this card is not in the database (yet?)');
 
 		$game_name = $this->getParameter('game_name');
